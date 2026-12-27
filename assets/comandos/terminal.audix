@@ -1,0 +1,21 @@
+var nome = "terminal";
+var descricao = "executar COMANDO (shell) / subir, descer, ocultar, mostrar janela";
+var documentacao = [
+  "executar ls: roda um comando do sistema, depois de um sim.",
+  "subir janela, descer janela.",
+  "ocultar janela, mostrar janela."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  var t = n(texto);
+  var m = t.match(/^(subir|descer|ocultar|esconder|mostrar)( a)? janela$/);
+  if (m) { voz.janela(m[1] === "esconder" ? "ocultar" : m[1]); return true; }
+  var r = resto(texto, "(?:executar|shell)");
+  if (r === null) return false;
+  r = (r || entrada("qual comando do sistema?")).toLowerCase()
+    .replace(/\s*\bbarra\b\s*/g, "/").replace(/\s*\b(traco|traço|hifen|hífen)\b\s*/g, " -").replace(/\s*\bponto\b\s*/g, ".").trim();
+  if (!confirmar("executar: " + r)) return "não executado";
+  var o = exec_com(r);
+  return (o.ok ? "" : "erro: ") + (o.saida.slice(0, 2000) || "feito");
+}

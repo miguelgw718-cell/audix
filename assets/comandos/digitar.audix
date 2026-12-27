@@ -1,0 +1,14 @@
+var nome = "digitar";
+var descricao = "digitar TEXTO / enter";
+var documentacao = [
+  "Toque num campo de texto e diga: digitar Bom dia.",
+  "enter: envia."
+];
+var prioridade = 15;
+
+function comando(texto) {
+  if (n(texto) === "enter" || n(texto) === "enviar") return digitacao("enter");
+  var r = resto(texto, "digitar|digite");
+  if (r === null) return false;
+  return digitacao("digitar", r || entrada("o que digitar?"));
+}

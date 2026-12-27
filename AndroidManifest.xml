@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.audix" android:versionCode="9" android:versionName="2.7">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+  <application android:networkSecurityConfig="@xml/rede" android:label="audix" android:icon="@mipmap/icone" android:requestLegacyExternalStorage="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <activity android:name=".InstalarActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+      <intent-filter android:label="audix: instalar comando">
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:mimeType="application/octet-stream"/>
+      </intent-filter>
+      <intent-filter android:label="audix: instalar comando">
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix"/><data android:pathPattern=".*\\..*\\.audix"/><data android:pathPattern=".*\\..*\\..*\\.audix"/>
+      </intent-filter>
+    </activity>
+    <service android:name=".TerminalService" android:exported="false" android:foregroundServiceType="microphone"/>
+    <service android:name=".AudixService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+      <meta-data android:name="android.accessibilityservice" android:resource="@xml/acessibilidade"/>
+    </service>
+    <provider android:name=".Provedor" android:authorities="com.audix.arquivos" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

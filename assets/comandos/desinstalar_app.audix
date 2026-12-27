@@ -1,0 +1,36 @@
+var nome = "desinstalar app";
+var descricao = "desinstalar app X, depois confirmar ou cancelar";
+var documentacao = [
+  "desinstalar app Nome.",
+  "Depois: confirmar ou desinstalar para apagar.",
+  "cancelar ou cancele para desistir."
+];
+var prioridade = 14;
+
+function responder() {
+  for (var tentativa = 0; tentativa < 3; tentativa++) {
+    var r;
+    try { r = n(entrada("diga CONFIRMAR ou CANCELAR")); }
+    catch (e) { r = "cancelar"; } // "cancelar" interrompe a entrada
+    if (/^(cancelar|cancele|cancela|nao)\b/.test(r)) {
+      return tela.botaoDesinstalar(false) ? "desinstalação cancelada" : "não achei o botão cancelar";
+    }
+    if (/^(confirmar|confirme|confirma|desinstalar|desinstale|desinstala)\b/.test(r)) {
+      return tela.botaoDesinstalar(true) ? "desinstalando" : "não achei a janela de desinstalação";
+    }
+  }
+  return "não entendi: toque no botão na tela";
+}
+
+function comando(texto) {
+  var r = resto(texto, "desinstalar(?: o| a| um)?(?: app| aplicativo)?");
+  if (r === null) return false;
+  r = r || entrada("qual app?");
+  var a = usar("abrir").achar(r);
+  if (!a) return "não achei o app " + r;
+  intent.iniciar({ acao: "android.intent.action.DELETE", dados: "package:" + a.pacote });
+  voz.janela("topo"); // sai da frente do pop-up
+  voz.falar("desinstalar " + a.nome + "?");
+  try { return a.nome + ": " + responder(); }
+  finally { voz.janela("restaurar"); }
+}

@@ -1,0 +1,13 @@
+var nome = "ver onde estou";
+var descricao = "mostra a pasta atual e o app que está na tela";
+var documentacao = [
+  "ver onde estou: mostra a pasta atual e o app na tela."
+];
+var prioridade = 12;
+
+function comando(texto) {
+  if (!/^((ver|mostrar|dizer|falar) )?(onde (eu )?(estou|to)|(a )?pasta atual|em que pasta (eu )?(estou|to))$/.test(n(texto))) return false;
+  var app = "";
+  try { app = tela.appAtual(); } catch (e) {}
+  return "pasta: " + usar("mudar pasta").atual() + (app ? "\nna tela: " + app : "");
+}

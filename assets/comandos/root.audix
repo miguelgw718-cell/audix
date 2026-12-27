@@ -1,0 +1,16 @@
+var nome = "root";
+var descricao = "root ou super usuário (executa su) / sair do root";
+var documentacao = [
+  "root, r o o t ou super usuário: pede acesso su.",
+  "sair do root (ou sair do super usuário): volta ao normal."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  // "root", "r o o t" e "super usuário" são a mesma coisa
+  var t = n(texto).replace(/\br[ .-]*o[ .-]*o[ .-]*t\b\.?|\bsuper[ -]?usuario\b/g, "root");
+  if (/^(sair|desativar|desligar)( (do|da|de|o))?( modo)? root$/.test(t)) { sistema.sairRoot(); return "root desativado"; }
+  if (!/^((ativar|ligar|entrar|virar|usar)( (no|como|o))? )?(modo )?root$/.test(t)) return false;
+  try { return exec_com("su").ok ? "sucesso: root ativo" : "erro: root negado"; }
+  catch (e) { return "erro: sem root neste aparelho"; }
+}

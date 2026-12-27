@@ -1,0 +1,18 @@
+var nome = "deletar";
+var descricao = "deletar X (arquivo ou pasta), sempre com confirmação";
+var documentacao = [
+  "deletar nota ponto txt, ou deletar pasta Fotos.",
+  "Sempre pede confirmação: diga sim ou não."
+];
+var prioridade = 60;
+
+function comando(texto) {
+  var r = resto(texto, "(?:deletar|apagar|excluir)(?: o)?(?: arquivo| a pasta| pasta)?");
+  if (r === null) return false;
+  var m = usar("mudar pasta");
+  var p = m.achar(r || entrada("deletar o quê?"));
+  if (!p) return "não achei " + r;
+  var aviso = arq.ehPasta(p) ? "apagar a pasta e TUDO dentro dela: " : "apagar o arquivo: ";
+  if (!confirmar(aviso + p)) return "nada foi apagado";
+  return arq.apagar(p) ? "apagado" : "não consegui apagar";
+}

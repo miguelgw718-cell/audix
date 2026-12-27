@@ -1,0 +1,26 @@
+var nome = "abrir arquivo";
+var descricao = "abrir arquivo X: com um comando ou um aplicativo";
+var documentacao = [
+  "abrir arquivo X.",
+  "Depois diga o nome de um comando, de um app, ou padrão."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  var r = resto(texto, "abrir(?: o)? arquivo");
+  if (r === null) return false;
+  var m = usar("mudar pasta");
+  var p = m.achar(r || entrada("qual arquivo?"), "arquivo");
+  if (!p) return "não achei o arquivo " + r;
+  var ext = (p.match(/\.[^.\/]+$/) || [""])[0].toLowerCase();
+  var opcoes = comandos.paraExtensao(ext);
+  var com = entrada("abrir com o quê?\nComandos: " + (opcoes.join(", ") || "nenhum") + "\nOu o nome de um app, ou \"padrão\"");
+  var k = n(com);
+  var cmd = opcoes.filter(function (o) { return n(o) === k; })[0];
+  if (cmd) return comandos.abrirCom(cmd, p);
+  if (k === "padrao") { sistema.abrirCom(p, ""); return "abrindo"; }
+  var app = usar("abrir").achar(com);
+  if (!app) return "não achei comando nem app chamado " + com;
+  sistema.abrirCom(p, app.pacote);
+  return "abrindo com " + app.nome;
+}

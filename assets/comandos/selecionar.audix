@@ -1,0 +1,23 @@
+var nome = "selecionar texto";
+var descricao = "selecionar TEXTO ou tudo (depois: copiar, recortar, colar, apagar, substituir)";
+var documentacao = [
+  "selecionar PALAVRA, ou selecionar tudo.",
+  "Depois: copiar, recortar, apagar ou substituir.",
+  "copiar, colar, recortar."
+];
+var prioridade = 15;
+
+function comando(texto) {
+  var t = n(texto);
+  if (t === "copiar" || t === "colar" || t === "recortar") return digitacao(t);
+  var r = resto(texto, "selecionar(?: o)?(?: texto)?");
+  if (r === null) return false;
+  r = r || entrada("selecionar o quê? (ou tudo)");
+  var res = n(r) === "tudo" ? digitacao("tudo") : digitacao("selecionar", r);
+  if (res !== "feito") return res;
+  var op = n(entrada("selecionado. copiar, recortar, apagar, substituir ou nada?"));
+  if (op === "copiar" || op === "recortar" || op === "colar") return digitacao(op);
+  if (op === "apagar" || op === "deletar") return digitacao("apagarSelecao");
+  if (op === "substituir") return digitacao("digitar", entrada("substituir por?"));
+  return "ficou selecionado";
+}

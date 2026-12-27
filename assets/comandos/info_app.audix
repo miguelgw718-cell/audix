@@ -1,0 +1,17 @@
+var nome = "informações do app";
+var descricao = "abre a tela de informações de um app nas configurações";
+var documentacao = [
+  "informações do app WhatsApp.",
+  "Também: configurações do app X, detalhes do app X."
+];
+var prioridade = 14;
+
+function comando(texto) {
+  var r = resto(texto, "(?:(?:abrir|ver|mostrar)(?: a| as)? )?(?:informacoes|info|configuracoes|detalhes) (?:do|da|de)(?: app| aplicativo)?");
+  if (r === null) return false;
+  r = r || entrada("de qual app?");
+  var a = usar("abrir").achar(r);
+  if (!a) return "não achei o app " + r;
+  intent.iniciar({ acao: "android.settings.APPLICATION_DETAILS_SETTINGS", dados: "package:" + a.pacote });
+  return "informações de " + a.nome;
+}

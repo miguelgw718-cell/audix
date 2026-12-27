@@ -1,0 +1,58 @@
+var nome = "bluetooth";
+var descricao = "liga, desliga, lista e conecta dispositivos Bluetooth";
+var documentacao = [
+  "ligar bluetooth, desligar bluetooth: o audix toca em Permitir sozinho (precisa da acessibilidade).",
+  "bluetooth está ligado?",
+  "dispositivos bluetooth: lista os pareados.",
+  "conectar NOME, desconectar NOME: fone, caixa de som, relógio ou outro.",
+  "procurar dispositivos: abre a tela do Bluetooth.",
+  "No Android 12+, libere o Bluetooth no app audix."
+];
+var prioridade = 14;
+
+function telaBluetooth() { intent.iniciar({ acao: "android.settings.BLUETOOTH_SETTINGS" }); }
+function chave(s) { return n(s).replace(/[\s_-]+/g, ""); }
+
+// o Android não deixa apps conectarem direto: abre as configurações e toca no aparelho
+function tocarNo(falado, verbo) {
+  var k = chave(falado);
+  var d = bluetooth.pareados().filter(function (x) { return chave(x.nome).indexOf(k) >= 0; })[0];
+  if (!d) return "não achei " + falado + " entre os pareados";
+  if (verbo === "conectar" && d.conectado) return d.nome + " já está conectado";
+  if (verbo === "desconectar" && d.conectado === false) return d.nome + " não está conectado";
+  telaBluetooth();
+  sistema.esperar(1800);
+  return tela.clicarTexto(d.nome) ? verbo + ": " + d.nome : "abri o Bluetooth: toque em " + d.nome;
+}
+
+function comando(texto) {
+  var t = n(texto), m;
+  if ((m = t.match(/^(ligar|ativar|desligar|desativar)( o)? bluetooth$/))) {
+    var sim = m[1] === "ligar" || m[1] === "ativar";
+    if (bluetooth.estado() === sim) return "o Bluetooth já está " + (sim ? "ligado" : "desligado");
+    bluetooth.ligar(sim); // o Android abre um pop-up; o audix toca no botão de permitir
+    var tocou = false;
+    for (var i = 0; i < 12; i++) {
+      sistema.esperar(400);
+      if (bluetooth.estado() === sim) return "Bluetooth " + (sim ? "ligado" : "desligado");
+      if (!tocou) tocou = tela.permitirBluetooth();
+    }
+    return "não consegui confirmar: toque em Permitir na tela";
+  }
+  if (/^(o )?bluetooth (esta )?(ligado|desligado)\??$|^(estado|status) do bluetooth$/.test(t)) {
+    return "o Bluetooth está " + (bluetooth.estado() ? "ligado" : "desligado");
+  }
+  if (/^((abrir|ver|configuracoes( do| de)?|tela( do)?) )?bluetooth$|^(procurar|buscar|parear)( novos?)? (dispositivos?|aparelhos?)( bluetooth)?$/.test(t)) {
+    telaBluetooth();
+    return "tela do Bluetooth";
+  }
+  if (/^((listar|mostrar|ver)( (os|meus))? )?(dispositivos|aparelhos)( (bluetooth|pareados|disponiveis))+$|^(listar|mostrar)( (os|meus))? (dispositivos|aparelhos)$/.test(t)) {
+    var l = bluetooth.pareados().map(function (d) { return d.nome + (d.conectado ? " (conectado)" : ""); });
+    return usar("páginas").mostrar("dispositivos pareados", l);
+  }
+  var r = resto(texto, "(?:conectar|parear)(?: (?:o|a|ao|no|na))?(?: (?:fone|dispositivo|aparelho|caixa de som))?(?: bluetooth)?");
+  if (r !== null) return tocarNo(r || entrada("qual dispositivo?"), "conectar");
+  r = resto(texto, "desconectar(?: (?:o|a|do|da))?(?: (?:fone|dispositivo|aparelho|caixa de som))?(?: bluetooth)?");
+  if (r !== null) return tocarNo(r || entrada("qual dispositivo?"), "desconectar");
+  return false;
+}

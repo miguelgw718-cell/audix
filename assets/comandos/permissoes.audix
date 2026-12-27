@@ -1,0 +1,36 @@
+var nome = "permissões";
+var descricao = "autoriza ou revoga a tela e o sistema para comandos instalados";
+var documentacao = [
+  "autorizar tela para NOME: o comando pode ler e controlar a tela.",
+  "autorizar sistema para NOME: o comando pode executar comandos (até como root).",
+  "revogar tela de NOME, ou revogar sistema de NOME.",
+  "revogar permissões de NOME: tira tudo.",
+  "ver permissões: mostra o que está autorizado.",
+  "Se o arquivo do comando mudar, é preciso autorizar de novo."
+];
+var prioridade = 9;
+
+function chave(s) { return n(s).replace(/^(o )?((comando|pacote) )?/, "").replace(/[\s_-]+/g, ""); }
+
+function comando(texto) {
+  var t = n(texto);
+  if (/^((ver|listar|mostrar)( as)? )?permissoes$/.test(t)) {
+    var l = comandos.listar().filter(function (c) { return !c.interno; })
+      .map(function (c) { return c.nome + ": " + (c.permissoes.join(" e ") || "nada"); });
+    return l.length ? usar("páginas").mostrar("permissões", l) : "nenhum comando instalado por você";
+  }
+  var m = t.match(/^(autorizar|permitir|liberar|revogar|remover|bloquear|tirar)(?: (?:a|as))? (tela|sistema|permissao|permissoes)(?: (?:de|do|da))?(?: comando)? (?:para |pra |do |da |de |ao )?(.+)$/);
+  if (!m) return false;
+  var sim = /^(autorizar|permitir|liberar)$/.test(m[1]);
+  var c = comandos.listar().filter(function (x) { return chave(x.nome) === chave(m[3]) || chave(x.id) === chave(m[3]); })[0];
+  if (!c) return "não existe o comando " + m[3];
+  if (c.interno) return c.nome + " é um comando original: já vem autorizado";
+  var quais = /^permiss/.test(m[2]) ? ["tela", "sistema"] : [m[2]];
+  if (sim) {
+    if (quais.length > 1) return "diga: autorizar tela, ou autorizar sistema, para " + c.nome;
+    var oque = m[2] === "tela" ? "LER e CONTROLAR a tela" : "EXECUTAR COMANDOS do sistema";
+    if (!confirmar("deixar " + c.nome + " " + oque + "?")) return "não autorizado";
+  }
+  quais.forEach(function (p) { comandos.permitir(c.id, p, sim); });
+  return (sim ? "autorizado: " : "revogado: ") + quais.join(" e ") + " de " + c.nome;
+}

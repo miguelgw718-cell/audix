@@ -1,0 +1,15 @@
+var nome = "deletar texto";
+var descricao = "deletar texto / apagar palavra / apagar seleção";
+var documentacao = [
+  "deletar texto: limpa o campo.",
+  "apagar palavra, apagar seleção."
+];
+var prioridade = 15;
+
+function comando(texto) {
+  var t = n(texto);
+  if (/^(deletar|apagar) (o )?(texto|tudo)$/.test(t)) return digitacao("apagarTudo");
+  if (/^(deletar|apagar) (a )?palavra$/.test(t)) return digitacao("apagarPalavra");
+  if (/^(deletar|apagar) (a )?selecao$/.test(t)) return digitacao("apagarSelecao");
+  return false;
+}

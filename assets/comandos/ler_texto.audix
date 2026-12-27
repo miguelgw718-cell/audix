@@ -1,0 +1,24 @@
+var nome = "ler texto";
+var descricao = "ler arquivo X / ler tela / ler campo / ler texto ...";
+var documentacao = [
+  "ler arquivo nota: fala o conteúdo.",
+  "ler tela, ler campo.",
+  "ler texto BOM DIA: fala a frase."
+];
+var prioridade = 25;
+
+function falar(t) { voz.falar(t || "vazio"); return t || "vazio"; }
+
+function comando(texto) {
+  var t = n(texto);
+  if (t === "ler tela") return falar(tela.ler());
+  if (t === "ler campo") return falar(digitacao("ler"));
+  var r = resto(texto, "ler(?: o)? arquivo");
+  if (r !== null) {
+    var p = usar("mudar pasta").achar(r || entrada("qual arquivo?"), "arquivo");
+    return p ? falar(arq.ler(p).slice(0, 3500)) : "não achei o arquivo " + r;
+  }
+  r = resto(texto, "ler texto");
+  if (r !== null) return falar(r || entrada("que texto?"));
+  return false;
+}

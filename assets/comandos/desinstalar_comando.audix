@@ -1,0 +1,22 @@
+var nome = "desinstalar comando";
+var descricao = "desinstalar comando X (ou deletar / remover comando X)";
+var documentacao = [
+  "desinstalar comando lanterna.",
+  "deletar ou remover comando também funcionam.",
+  "Pede confirmação.",
+  "Os comandos originais do audix não podem ser desinstalados."
+];
+var prioridade = 10;
+
+function comando(texto) {
+  var r = resto(texto, "(?:desinstalar|deletar|apagar|remover|excluir)(?: o| um)? comando");
+  if (r === null) return false;
+  r = r || entrada("qual comando?");
+  function k(s) { return n(s).replace(/[\s_-]+/g, ""); }
+  var c = comandos.listar().filter(function (x) { return k(x.nome) === k(r) || k(x.id) === k(r); })[0];
+  if (!c) return "não existe o comando " + r;
+  if (c.interno) return c.nome + " é um comando original e não pode ser desinstalado";
+  if (!confirmar("desinstalar o comando " + c.nome + "?")) return "mantido";
+  comandos.apagar(c.id);
+  return "comando desinstalado: " + c.nome;
+}

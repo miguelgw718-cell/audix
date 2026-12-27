@@ -1,0 +1,26 @@
+var nome = "navegação";
+var descricao = "início, recentes, voltar, notificações, configurações rápidas, bloquear tela, captura de tela, volume, pesquisar X";
+var documentacao = [
+  "início, recentes, voltar.",
+  "notificações, configurações rápidas.",
+  "bloquear tela, captura de tela.",
+  "aumentar volume, diminuir volume.",
+  "pesquisar receita de bolo."
+];
+var prioridade = 20;
+
+var acoes = {
+  "inicio": "inicio", "tela inicial": "inicio", "recentes": "recentes", "voltar": "voltar",
+  "notificacoes": "notificacoes", "abrir notificacoes": "notificacoes", "configuracoes rapidas": "rapidas",
+  "menu de energia": "energia", "dividir tela": "dividir", "bloquear tela": "bloquear", "captura de tela": "captura"
+};
+function comando(texto) {
+  var t = n(texto);
+  t = t.replace(/^(ir|voltar)( (para|pra|pro|ao|a))?( (o|a))? (?=inicio|tela|recentes|notificacoes)/, "").replace(/^(abrir|ver|mostrar)( (os|as))? (?=recentes|notificacoes)/, "");
+  if (acoes.hasOwnProperty(t)) return tela.global(acoes[t]) ? true : "o sistema recusou";
+  if (t === "aumentar volume") { sistema.volume(1); return true; }
+  if (t === "diminuir volume" || t === "abaixar volume") { sistema.volume(-1); return true; }
+  var r = resto(texto, "pesquisar");
+  if (r) { intent.iniciar({ acao: "android.intent.action.VIEW", dados: "https://www.google.com/search?q=" + encodeURIComponent(r) }); return "pesquisando " + r; }
+  return false;
+}

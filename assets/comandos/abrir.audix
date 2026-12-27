@@ -1,0 +1,27 @@
+var nome = "abrir";
+var descricao = "abrir NOME DO APP";
+var documentacao = [
+  "abrir WhatsApp.",
+  "abrir app câmera."
+];
+var prioridade = 70;
+
+function achar(falado) {
+  var k = n(falado).replace(/\s+/g, "");
+  var apps = sistema.apps();
+  function c(a) { return n(a.nome).replace(/\s+/g, ""); }
+  return apps.filter(function (a) { return c(a) === k; })[0]
+      || apps.filter(function (a) { return c(a).indexOf(k) === 0; })[0]
+      || apps.filter(function (a) { return k.length > 2 && c(a).indexOf(k) >= 0; })[0]
+      || null;
+}
+var funcoes = { achar: achar };
+
+function comando(texto) {
+  var r = resto(texto, "abrir(?: o| a)?(?: app| aplicativo)?");
+  if (r === null || r === "") return false;
+  var a = achar(r);
+  if (!a) return false; // deixa outro comando tentar
+  sistema.abrirApp(a.pacote, a.classe);
+  return "abrindo " + a.nome;
+}

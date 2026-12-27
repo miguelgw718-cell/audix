@@ -1,0 +1,15 @@
+var nome = "deslizar";
+var descricao = "deslizar [pouco|muito] para cima, baixo, esquerda ou direita";
+var documentacao = [
+  "deslizar para cima, baixo, esquerda ou direita.",
+  "deslizar pouco para baixo, ou muito para baixo."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  var m = n(texto).match(/^(deslizar|rolar)( um)?( pouco| muito)?( para| pra)?( a)?( pouco| muito)? (cima|baixo|esquerda|direita)( pouco| muito)?$/);
+  if (!m) return false;
+  var q = (m[3] || m[6] || m[8] || "").trim();
+  tela.deslizar(m[7], q === "pouco" ? 0.2 : q === "muito" ? 0.75 : 0.45);
+  return true;
+}

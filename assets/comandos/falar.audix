@@ -1,0 +1,19 @@
+var nome = "falar resultado";
+var descricao = "falar resultados em voz alta / parar de falar";
+var documentacao = [
+  "Ligar: falar resultados, começar a falar, ou ligar voz.",
+  "Desligar: parar de falar, desligar voz, ou modo silencioso.",
+  "Também há um botão no app."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  var t = n(texto);
+  if (/^((comecar a |passar a |voltar a )?falar( (os )?resultados?)?( em voz alta)?|(ativar|ligar)( a)? (voz|fala)( alta)?)$/.test(t)) { memoria.gravar("falar", "1"); return "vou falar os resultados"; }
+  if (/^(modo silencioso|(parar|pare) de falar( (os )?resultados?)?( em voz alta)?|nao falar( (os )?resultados?)?|(desativar|desligar)( a)? (voz|fala)( alta)?|silencio)$/.test(t)) { memoria.gravar("falar", ""); return "modo silencioso"; }
+  return false;
+}
+// chamado depois de todo comando
+function aoResultado(saida, ok) {
+  if (saida && memoria.ler("falar") === "1") voz.falar(saida);
+}

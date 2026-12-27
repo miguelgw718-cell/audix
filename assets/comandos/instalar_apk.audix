@@ -1,0 +1,20 @@
+var nome = "instalar apk";
+var descricao = "instalar apk X (também usado por abrir arquivo)";
+var documentacao = [
+  "instalar apk nome-do-arquivo.",
+  "Pede confirmação e abre o instalador."
+];
+var prioridade = 15;
+var abre = [".apk"];
+
+function abrirArquivo(p) {
+  if (!confirmar("instalar o aplicativo " + p.split("/").pop() + "?")) return "instalação cancelada";
+  sistema.abrirCom(p, "");
+  return "instalador aberto: confirme na tela (diga mostrar etiquetas)";
+}
+function comando(texto) {
+  var r = resto(texto, "instalar apk");
+  if (r === null) return false;
+  var p = usar("mudar pasta").achar(r || entrada("qual apk?"), "arquivo");
+  return p ? abrirArquivo(p) : "não achei " + r;
+}

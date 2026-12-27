@@ -1,0 +1,58 @@
+var nome = "prioridade";
+var descricao = "muda a ordem em que os comandos são testados";
+var documentacao = [
+  "ver prioridades: mostra a ordem atual.",
+  "prioridade do YouTube: diz a posição.",
+  "mudar prioridade do YouTube para 3.",
+  "colocar YouTube antes de abrir (ou depois de abrir).",
+  "colocar YouTube em primeiro (ou em último).",
+  "restaurar prioridades: volta à ordem original."
+];
+var prioridade = 11;
+
+function chave(s) {
+  return n(s).replace(/^((o|a|do|da|de) )?((comando|pacote) )?/, "").replace(/[\s_-]+/g, "");
+}
+function achar(falado) {
+  var k = chave(falado);
+  return comandos.listar().filter(function (c) { return chave(c.nome) === k || chave(c.id) === k; })[0];
+}
+function posicao(c) { return comandos.listar().map(function (x) { return x.id; }).indexOf(c.id) + 1; }
+function mover(c, p) { return c.nome + " agora é o " + comandos.mover(c.nome, p) + "º"; }
+
+function comando(texto) {
+  var t = n(texto), m, c, alvo;
+  if (/^((ver|listar|mostrar)( (as|a))? )?(prioridades|ordem dos comandos)$/.test(t)) {
+    return usar("páginas").mostrar("ordem dos comandos", comandos.listar().map(function (x) { return x.nome; }));
+  }
+  if (/^(restaurar|resetar)( (as|a))? (prioridades|prioridade|ordem( dos comandos)?)$/.test(t)) {
+    comandos.restaurarOrdem();
+    return "ordem original restaurada";
+  }
+  m = t.match(/^(?:(?:mudar|alterar|definir|trocar)(?: a)? )?prioridade (.+?) (?:para|pra) (.+)$/);
+  if (m) {
+    c = achar(m[1]);
+    if (!c) return "não existe o comando " + m[1];
+    var p = /primeir/.test(m[2]) ? 1 : /ultim/.test(m[2]) ? 999 : numero(m[2]);
+    return p === null ? "diga um número de posição" : mover(c, p);
+  }
+  m = t.match(/^(?:colocar|coloca|coloque|mover|move|mova|botar|bota) (.+?) (antes|depois) (?:de|do|da) (.+)$/);
+  if (m) {
+    c = achar(m[1]); alvo = achar(m[3]);
+    if (!c || !alvo) return false;
+    if (c.id === alvo.id) return "é o mesmo comando";
+    var pa = posicao(alvo) - (posicao(c) < posicao(alvo) ? 1 : 0); // posição do alvo sem o movido
+    return mover(c, m[2] === "antes" ? pa : pa + 1);
+  }
+  m = t.match(/^(?:colocar|coloca|coloque|mover|move|mova|botar|bota) (.+?) (?:em |no |por |para o |pro )?(primeiro|ultimo|inicio|fim)(?: lugar)?$/);
+  if (m) {
+    c = achar(m[1]);
+    return c ? mover(c, /primeiro|inicio/.test(m[2]) ? 1 : 999) : false;
+  }
+  m = t.match(/^(?:(?:ver|qual(?: e)?)(?: a)? )?prioridade (.+)$/);
+  if (m) {
+    c = achar(m[1]);
+    return c ? c.nome + " é o " + posicao(c) + "º" : "não existe o comando " + m[1];
+  }
+  return false;
+}

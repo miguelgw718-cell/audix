@@ -1,0 +1,14 @@
+var nome = "listar apps";
+var descricao = "listar apps (de 6 em 6)";
+var documentacao = [
+  "listar apps: de 6 em 6.",
+  "aplicativos disponíveis: a mesma coisa.",
+  "Use próximo e anterior."
+];
+var prioridade = 30;
+
+function comando(texto) {
+  if (!/^((listar|mostrar|ver|quais sao)( (os|meus))? )?(apps|aplicativos) disponiveis$/.test(n(texto)) && !/^(listar|mostrar|ver)( (os|meus|todos os))? (apps|aplicativos)( instalados)?$/.test(n(texto))) return false;
+  var l = sistema.apps().map(function (a) { return a.nome; }).sort(function (a, b) { return a.localeCompare(b); });
+  return usar("páginas").mostrar("aplicativos", l);
+}

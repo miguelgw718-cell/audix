@@ -1,0 +1,14 @@
+var nome = "listar arquivos";
+var descricao = "listar arquivos (de 6 em 6: próximo / anterior)";
+var documentacao = [
+  "listar arquivos: mostra a pasta atual, de 6 em 6.",
+  "Use próximo e anterior para mudar de parte."
+];
+var prioridade = 30;
+
+function comando(texto) {
+  if (!/^(listar|listar arquivos|(listar|mostrar|ver)( (os|meus|todos os))? arquivos|quais (sao )?(os )?arquivos)( (da|desta|dessa)( pasta)?)?$/.test(n(texto))) return false;
+  var p = usar("mudar pasta").atual();
+  var itens = arq.listar(p).map(function (x) { return x.nome + (x.pasta ? "/" : ""); });
+  return usar("páginas").mostrar(p, itens);
+}

@@ -1,0 +1,31 @@
+var nome = "páginas";
+var descricao = "próximo / anterior: pedaços de listas longas (usado por outros comandos)";
+var documentacao = [
+  "Diga próximo (ou próxima) para avançar numa lista.",
+  "Diga anterior para voltar."
+];
+var prioridade = 40;
+
+function estado() { return JSON.parse(memoria.ler("paginas", "null")); }
+function pagina(e) {
+  memoria.gravar("paginas", JSON.stringify(e));
+  var total = Math.max(1, Math.ceil(e.itens.length / e.por));
+  var ini = e.p * e.por;
+  var linhas = e.itens.slice(ini, ini + e.por).map(function (x, i) { return (e.sem ? "" : (ini + i + 1) + ". ") + x; });
+  return e.titulo + (total > 1 ? " — parte " + (e.p + 1) + " de " + total : "") + "\n" + (linhas.join("\n") || "(vazio)");
+}
+
+var funcoes = {
+  mostrar: function (titulo, itens, por, semNumeros) { return pagina({ titulo: titulo, itens: itens, por: por || 6, p: 0, sem: !!semNumeros }); },
+  item: function (numero) { var e = estado(); return e && e.itens[numero - 1]; }
+};
+
+function comando(texto) {
+  var m = n(texto).match(/^(?:(?:ir para|ver|mostrar)(?: (?:a|o))? )?(proxim[oa]|seguinte|avancar|anterior)(?: (?:pagina|parte|lista))?$/);
+  if (!m) return false;
+  var e = estado();
+  if (!e) return "nenhuma lista aberta";
+  var total = Math.ceil(e.itens.length / e.por);
+  e.p = Math.max(0, Math.min(total - 1, e.p + (m[1] === "anterior" ? -1 : 1)));
+  return pagina(e);
+}

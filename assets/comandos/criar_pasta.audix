@@ -1,0 +1,14 @@
+var nome = "criar pasta";
+var descricao = "criar pasta X";
+var documentacao = [
+  "criar pasta Fotos."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  var r = resto(texto, "(?:criar|nova) pasta");
+  if (r === null) return false;
+  var m = usar("mudar pasta");
+  var novo = m.nomeNovo(r || entrada("nome da pasta?"));
+  return arq.criarPasta(m.juntar(m.atual(), novo)) ? "pasta criada: " + novo : "não consegui criar (já existe ou sem permissão)";
+}

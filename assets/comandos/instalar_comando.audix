@@ -1,0 +1,55 @@
+var nome = "instalar comando";
+var descricao = "instalar comando X (do repositório ou de um arquivo .audix) / procurar comandos";
+var documentacao = [
+  "Defina o repositório no botão repo.",
+  "procurar comandos: lista o repositório.",
+  "instalar comando X: instala, depois de um sim.",
+  "Arquivos .audix também podem ser abertos com o audix."
+];
+var prioridade = 15;
+var abre = [".audix"];
+
+function base() {
+  var u = repo.url().replace(/\/+$/, "");
+  var g = u.match(/^https:\/\/github\.com\/([^\/]+)\/([^\/]+?)(?:\.git)?$/);
+  return g ? "https://raw.githubusercontent.com/" + g[1] + "/" + g[2] + "/HEAD" : u;
+}
+// index.json opcional no repositório: ["a.audix", ...] ou [{"nome": "...", "arquivo": "a.audix"}]
+function indice() {
+  var j = repo.baixar(base() + "/index.json");
+  if (!j) return [];
+  return JSON.parse(j).map(function (x) {
+    return typeof x === "string" ? { nome: x.replace(/\.audix$/, ""), arquivo: x } : x;
+  });
+}
+function instalar(codigo, id, origem) {
+  var info = comandos.conferir(codigo);
+  var existe = comandos.listar().some(function (c) { return c.id === id; });
+  var aviso = (existe ? "SUBSTITUIR" : "instalar") + " o comando \"" + info.nome + "\" de " + origem +
+    "?\nEle terá acesso aos arquivos. Tela e sistema só se você autorizar.";
+  if (!confirmar(aviso)) return "instalação cancelada";
+  comandos.instalar(id, codigo);
+  return "comando instalado: " + info.nome;
+}
+function abrirArquivo(p) {
+  return instalar(arq.ler(p), p.split("/").pop().replace(/\.audix$/, ""), p);
+}
+
+function comando(texto) {
+  var t = n(texto);
+  if (t === "procurar comandos") {
+    if (!base()) return "defina o repositório no botão repo";
+    return usar("páginas").mostrar("repositório", indice().map(function (x) { return x.nome; }));
+  }
+  var r = resto(texto, "instalar(?: o)? comando");
+  if (r === null) return false;
+  if (!base()) return "defina o repositório no botão repo";
+  r = r || entrada("qual comando?");
+  var k = n(r).replace(/[\s_-]+/g, "");
+  var achado = indice().filter(function (x) { return n(x.nome).replace(/[\s_-]+/g, "") === k; })[0];
+  var arquivo = achado ? achado.arquivo : n(r).replace(/\s+/g, "_") + ".audix";
+  if (!/^[\w.-]+(\/[\w.-]+)*\.audix$/.test(arquivo) || arquivo.indexOf("..") >= 0) return "nome de arquivo inválido no repositório";
+  var codigo = repo.baixar(base() + "/" + arquivo);
+  if (!codigo) return "não achei " + arquivo + " no repositório";
+  return instalar(codigo, arquivo.split("/").pop().replace(/\.audix$/, ""), base());
+}

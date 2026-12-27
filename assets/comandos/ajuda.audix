@@ -1,0 +1,30 @@
+var nome = "ajuda";
+var descricao = "ajuda / ajuda NOME DO COMANDO / ler ajuda NOME";
+var documentacao = [
+  "ajuda: lista os comandos.",
+  "ajuda YouTube: mostra como usar.",
+  "ler ajuda editar: fala em voz alta."
+];
+var prioridade = 10;
+
+function chave(s) { return n(s).replace(/[\s_-]+/g, ""); }
+function achar(falado) {
+  var k = chave(falado), l = comandos.listar();
+  return l.filter(function (c) { return chave(c.nome) === k || chave(c.id) === k; })[0]
+      || l.filter(function (c) { return k.length > 2 && chave(c.nome).indexOf(k) >= 0; })[0];
+}
+
+function comando(texto) {
+  if (/^(ajuda|listar( os)? comandos|(mostrar|ver)( os)? comandos)$/.test(n(texto))) {
+    return usar("páginas").mostrar("comandos (diga: ajuda e o nome)", comandos.listar().map(function (c) { return c.nome; }));
+  }
+  var falarAlto = resto(texto, "ler") !== null;
+  var r = resto(texto, "(?:(?:ver|mostrar|ler|abrir)(?: a)? )?(?:ajuda|documentacao)(?: (?:sobre|do|da|de|para))?(?: o)?(?: comando| pacote)?");
+  if (r === null) r = resto(texto, "como (?:se )?(?:usar|uso|usa|funciona)(?: o)?(?: comando| pacote)?");
+  if (r === null || r === "") return false;
+  var c = achar(r);
+  if (!c) return "não achei o comando " + r;
+  var linhas = c.documentacao.length ? c.documentacao : [c.descricao || "este comando não tem documentação"];
+  if (falarAlto) voz.falar(c.nome + ". " + linhas.join(". "));
+  return usar("páginas").mostrar("ajuda: " + c.nome, linhas, 4, true);
+}

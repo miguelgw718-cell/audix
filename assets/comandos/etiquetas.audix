@@ -1,0 +1,33 @@
+var nome = "etiquetas e grade";
+var descricao = "mostrar/ocultar etiquetas ou grade, aumentar/diminuir grade, clicar N, clicar em TEXTO, segurar N, toque duplo N";
+var documentacao = [
+  "mostrar etiquetas, depois clicar 5.",
+  "mostrar grade: cada quadrado tem um número.",
+  "Com a grade aberta: clicar 12, toque duplo 12, segurar 12.",
+  "aumentar grade: quadrados maiores. diminuir grade: quadrados menores.",
+  "clicar em Enviar: toca pelo texto.",
+  "segurar 3, toque duplo 3.",
+  "ocultar etiquetas, ocultar grade."
+];
+var prioridade = 20;
+
+function comando(texto) {
+  var t = n(texto);
+  var m = t.match(/^(mostrar|ocultar|esconder|ativar|desativar)( (as|a|os))? (etiquetas?|numeros|grade)$/);
+  if (m) {
+    var ver = m[1] === "mostrar" || m[1] === "ativar";
+    if (/grade/.test(m[4])) tela.grade(ver); else tela.etiquetas(ver);
+    return true;
+  }
+  if ((m = t.match(/^(aumentar|diminuir)( a)? grade$/))) {
+    // "aumentar" = quadrados maiores, ou seja, menos colunas
+    return "grade com " + tela.tamanhoGrade(m[1] === "aumentar" ? -1 : 1) + " colunas";
+  }
+  m = t.match(/^(clicar duas vezes|toque duplo|duplo clique|segurar|pressionar|clicar|tocar)( (no numero|no quadrado|numero|quadrado|em|no|na))? (.+)$/);
+  if (!m) return false;
+  var tipo = /duas|duplo/.test(m[1]) ? 2 : /segurar|pressionar/.test(m[1]) ? 3 : 1;
+  var alvo = texto.trim().slice(t.length - m[4].length);
+  var num = /^(\d+|((um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)( e | |$))+)$/.test(m[4]);
+  if (num && tela.clicar(numero(m[4]), tipo)) return true;
+  return tela.clicarTexto(alvo, tipo) ? true : "não achei " + alvo + " na tela";
+}

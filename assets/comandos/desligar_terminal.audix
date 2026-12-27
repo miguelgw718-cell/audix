@@ -1,0 +1,13 @@
+var nome = "desligar terminal";
+var descricao = "desliga a escuta (religue tocando no microfone)";
+var documentacao = [
+  "desligar terminal, ou parar de ouvir.",
+  "Para religar, toque no microfone da janela."
+];
+var prioridade = 12;
+
+function comando(texto) {
+  if (!/^(desligar|parar|encerrar|desativar)( (o|de|a))? (terminal|ouvir|escutar|escuta|microfone|audix)$/.test(n(texto))) return false;
+  voz.desligar();
+  return true;
+}

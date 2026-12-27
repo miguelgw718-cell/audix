@@ -1,0 +1,68 @@
+var nome = "mudar pasta";
+var descricao = "pasta X / entrar na pasta X / pasta anterior / pasta do sistema / pasta inicial / pasta do usuário / cartão SD";
+var documentacao = [
+  "pasta Download: entra numa pasta da pasta atual.",
+  "Também aceita: ir para a pasta X, mudar para a pasta X.",
+  "pasta anterior: volta um nível.",
+  "pasta do sistema: vai para a raiz /.",
+  "pasta do usuário (ou pasta inicial): a memória do seu usuário no aparelho.",
+  "cartão SD: vai para o cartão de memória.",
+  "Pode usar o número da última lista: pasta 3."
+];
+var prioridade = 30;
+
+function atual() { return memoria.ler("pasta", arq.raiz()); }
+function juntar(a, b) { return (a === "/" ? "" : a) + "/" + b; }
+function chave(s) { return n(s).replace(/\s*\bponto\b\s*/g, ".").replace(/[\s_-]+/g, ""); }
+
+// acha um item da pasta atual pelo nome falado ou pelo número da última lista
+function achar(falado, tipo) {
+  var lista = arq.listar(atual()).filter(function (x) {
+    return tipo === undefined || x.pasta === (tipo === "pasta");
+  });
+  var k = chave(falado);
+  if (!k) return null;
+  var testes = [
+    function (x) { return chave(x.nome) === k; },
+    function (x) { return chave(x.nome.replace(/\.[^.]+$/, "")) === k; },
+    function (x) { return chave(x.nome).indexOf(k) === 0; }
+  ];
+  if (/^\d+$/.test(k)) {
+    var item = usar("páginas").item(Number(k));
+    if (item) testes.push(function (x) { return x.nome === item.replace(/\/$/, ""); });
+  }
+  for (var i = 0; i < testes.length; i++) {
+    var r = lista.filter(testes[i]);
+    if (r.length) return juntar(atual(), r[0].nome);
+  }
+  return null;
+}
+// transforma "nota ponto txt" em "nota.txt"
+function nomeNovo(falado) {
+  var s = falado.trim().replace(/\s*\bponto\b\s*/gi, ".").replace(/\//g, "");
+  return s.indexOf(".") >= 0 ? s.toLowerCase() : s;
+}
+var funcoes = { atual: atual, juntar: juntar, achar: achar, nomeNovo: nomeNovo };
+
+function ir(p) { memoria.gravar("pasta", p); return "pasta: " + p; }
+
+function comando(texto) {
+  var t = n(texto);
+  if (/^(voltar )?pasta anterior$|^voltar (uma )?pasta$/.test(t)) return ir(anterior());
+  // atalhos que valem com ou sem a palavra "pasta"
+  var d = t.replace(/^((mudar|ir|entrar|abrir|acessar|voltar)( (para|pra|pro|na|no|em|a))?( (a|o))? )?/, "");
+  if (/^(pasta )?((do|de) )?(cartao( (sd|de memoria))?|sd( card)?|memoria externa)$/.test(d)) {
+    var sd = arq.cartaoSD();
+    return sd ? ir(sd) : "não achei um cartão SD neste aparelho";
+  }
+  if (/^pasta (do |de )?(meu )?usuario$/.test(d)) return ir(arq.raiz());
+  var r = resto(texto, "(?:(?:mudar|ir|entrar|abrir|acessar|voltar)(?: (?:para|pra|pro|na|no|em|a))?(?: (?:a|o|uma))? )?pasta");
+  if (r === null || r === "") return false;
+  var k = n(r);
+  if (k === "anterior") return ir(anterior());
+  if (/^((do|de) )?(sistema|raiz)$/.test(k)) return ir("/");
+  if (/^((do|de) )?(inicial|principal|usuario|inicio)$/.test(k)) return ir(arq.raiz());
+  var p = achar(r, "pasta") || achar(r.replace(/^(chamada|de nome|da|de|do) /i, ""), "pasta");
+  return p ? ir(p) : "não achei a pasta " + r;
+}
+function anterior() { return atual().replace(/\/[^\/]*$/, "") || "/"; }

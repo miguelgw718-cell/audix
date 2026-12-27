@@ -1,0 +1,73 @@
+var nome = "YouTube";
+var descricao = "canal, pesquisa, vídeos e controles do YouTube";
+var documentacao = [
+  "ir para o canal do JazzGhost.",
+  "tocar vídeo de gatos, pesquisar no YouTube X.",
+  "inscrições, histórico, shorts.",
+  "pausar, continuar, próximo vídeo, vídeo anterior.",
+  "pular anúncio.",
+  "Com o YouTube aberto: curtir, inscrever, tela cheia."
+];
+var prioridade = 13;
+
+var APP = "com.google.android.youtube";
+var SITE = "https://www.youtube.com";
+
+function abrirUrl(url) {
+  var o = { acao: "android.intent.action.VIEW", dados: url, pacote: APP };
+  try { intent.iniciar(o); }
+  catch (e) { delete o.pacote; intent.iniciar(o); } // sem o app: abre no navegador
+}
+// pega o primeiro resultado da página de busca (filtro: canais ou vídeos)
+function primeiro(termo, filtro, padrao) {
+  var url = SITE + "/results?search_query=" + encodeURIComponent(termo) + "&sp=" + filtro;
+  var m = null;
+  try { m = String(web.baixar(url) || "").match(padrao); } catch (e) {}
+  return { id: m && m[1], busca: url };
+}
+function canal(termo) {
+  var r = primeiro(termo, "EgIQAg%253D%253D", /"channelRenderer":\{"channelId":"(UC[\w-]{22})"/);
+  abrirUrl(r.id ? SITE + "/channel/" + r.id : r.busca);
+  return r.id ? "canal: " + termo : "mostrando canais com " + termo;
+}
+function video(termo) {
+  var r = primeiro(termo, "EgIQAQ%253D%253D", /"videoRenderer":\{"videoId":"([\w-]{11})"/);
+  abrirUrl(r.id ? SITE + "/watch?v=" + r.id : r.busca);
+  return (r.id ? "tocando " : "mostrando vídeos de ") + termo;
+}
+function botao(nomes, ok) {
+  for (var i = 0; i < nomes.length; i++) if (tela.clicarTexto(nomes[i])) return ok;
+  return "não achei o botão na tela (toque no vídeo para mostrar os controles)";
+}
+var funcoes = { canal: canal, video: video };
+
+function noYoutube() { try { return tela.appAtual() === "YouTube"; } catch (e) { return false; } }
+
+function comando(texto) {
+  var t = n(texto), r;
+  r = resto(texto, "(?:(?:ir|entrar|abrir|ver|mostrar)(?: (?:para|pra|pro|no|em))?(?: o)? )?canal(?: (?:do|da|de))?");
+  if (r) return canal(r.replace(/ (no|do) youtube$/i, ""));
+  r = resto(texto, "(?:pesquisar|procurar|buscar) (?:no |o )?youtube(?: por)?");
+  if (r === null && /(pesquisar|procurar|buscar) .+ no youtube$/.test(t)) r = resto(texto.replace(/ no youtube$/i, ""), "pesquisar|procurar|buscar");
+  if (r) { abrirUrl(SITE + "/results?search_query=" + encodeURIComponent(r)); return "pesquisando " + r; }
+  r = resto(texto, "(?:tocar|assistir|ver|ouvir)(?: o)? video(?: (?:do|da|de|sobre))?");
+  if (r === null && /^(tocar|assistir|ouvir|ver) .+ no youtube$/.test(t)) r = resto(texto.replace(/ no youtube$/i, ""), "tocar|assistir|ouvir|ver");
+  if (r) return video(r);
+
+  if (/^(abrir )?(minhas )?inscricoes( do youtube)?$/.test(t)) { abrirUrl(SITE + "/feed/subscriptions"); return "inscrições"; }
+  if (/^(abrir )?historico( do youtube)?$/.test(t)) { abrirUrl(SITE + "/feed/history"); return "histórico"; }
+  if (/^(abrir |ver )?shorts( do youtube)?$/.test(t)) { abrirUrl(SITE + "/shorts"); return "shorts"; }
+
+  if (/^(pausar|pausa)( (o )?video)?$/.test(t)) { sistema.midia("pausar"); return true; }
+  if (/^(continuar|retomar|dar play|play)( (o )?video)?$/.test(t)) { sistema.midia("tocar"); return true; }
+  if (/^proximo video$|^pular video$/.test(t)) { sistema.midia("proxima"); return true; }
+  if (/^video anterior$/.test(t)) { sistema.midia("anterior"); return true; }
+  if (/^pular (o )?anuncio$/.test(t)) return botao(["Pular anúncio", "Pular", "Skip"], "anúncio pulado");
+
+  // estes só valem com o YouTube na tela
+  if (!noYoutube()) return false;
+  if (/^(curtir|dar like|gostei)( (o |no )?video)?$/.test(t)) return botao(["Gostei", "gostei"], "curtido");
+  if (/^(inscrever|me inscrever|inscreva)( no canal)?$/.test(t)) return botao(["Inscrever-se"], "inscrição feita");
+  if (/^tela cheia$/.test(t)) return botao(["Tela cheia"], "tela cheia");
+  return false;
+}

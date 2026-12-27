@@ -1,0 +1,27 @@
+var nome = "abrir site";
+var descricao = "abre um endereço no navegador";
+var documentacao = [
+  "abrir site google ponto com.",
+  "abrir site wikipedia: sem ponto, usa .com.",
+  "Pode falar ponto, barra, traço."
+];
+var prioridade = 14;
+
+function endereco(falado) {
+  var u = falado.trim().toLowerCase()
+    .replace(/\s*\bdois pontos\b\s*/g, ":").replace(/\s*\bponto\b\s*/g, ".").replace(/\s*\bbarra\b\s*/g, "/")
+    .replace(/\s*(\btraço|\btraco|\bhífen|\bhifen)(?=\s|$)\s*/g, "-").replace(/\s+/g, "");
+  if (!/^https?:\/\//.test(u)) {
+    var dominio = u.split("/")[0];
+    if (dominio.indexOf(".") < 0 && !/^localhost(:\d+)?$/.test(dominio)) u = u.replace(dominio, dominio + ".com");
+    u = (/^localhost/.test(u) ? "http://" : "https://") + u;
+  }
+  return u;
+}
+function comando(texto) {
+  var r = resto(texto, "(?:abrir|entrar|ir|acessar|ver)(?: (?:em|no|para|pra))?(?: o)? (?:site|pagina)(?: (?:do|da|de))?");
+  if (r === null) return false;
+  var u = endereco(r || entrada("qual site?"));
+  intent.iniciar({ acao: "android.intent.action.VIEW", dados: u });
+  return "abrindo " + u;
+}
