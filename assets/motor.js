@@ -74,6 +74,7 @@ var API = {
   // pede mais um comando de voz; "cancelar" interrompe o comando
   entrada: function (pergunta) {
     var r = __chamar('voz.entrada', [pergunta || '']);
+    if (r !== null && /^(abrir )?(teclado de voz|voice keyboard|teclado por voz)[.!]?$/.test(API.n(r))) r = __teclado();
     if (r === null || /^cancel$/i.test(r.trim())) throw __CANCELADO;
     return r;
   },
@@ -228,6 +229,21 @@ function __ordenar(porPrioridade) {
   return r;
 }
 
+// ---------- teclado de voz ----------
+function __teclado() {
+  var buf = '';
+  while (true) {
+    var f = __chamar('voz.entrada', ['teclado: ' + buf + '|\nfechar teclado para terminar']);
+    if (f === null) return null;
+    var t = API.n(f).replace(/[.!?]+$/, '');
+    if (/^(fechar (o )?teclado|close keyboard|cerrar teclado)$/.test(t)) return buf;
+    if (/^((colocar |inserir )?espaco|(add |insert )?space|(poner )?espacio)$/.test(t)) buf += ' ';
+    else if (/^(deletar|apagar|delete|borrar) (caractere|caracter|character|letra)$/.test(t)) buf = Array.from(buf).slice(0, -1).join('');
+    else if (/^(deletar|apagar|delete|borrar) (palavra|word|palabra)$/.test(t)) buf = buf.replace(/\S*\s*$/, '');
+    else { var num = API.numero(f); buf += num === null || num === undefined ? String(f).trim().replace(/[.!?]+$/, '') : String(num); }
+  }
+}
+
 // ---------- flexibilidade: outras formas de dizer a mesma coisa ----------
 var __verbos = {
   abre: 'abrir', abra: 'abrir', cria: 'criar', crie: 'criar', apaga: 'apagar', apague: 'apagar', delete: 'deletar', deleta: 'deletar',
@@ -257,7 +273,10 @@ function __variantes(texto) {
   if (__verbos.hasOwnProperty(verbo)) p[0] = __verbos[verbo];
   frase = p.join(' ');
   var semArtigos = frase.split(' ').filter(function (w, i) { return i === 0 || !/^(o|a|os|as)$/i.test(w); }).join(' ');
-  return [String(texto).trim(), frase, semArtigos].filter(function (v, i, l) { return v && l.indexOf(v) === i; });
+  var sin = [frase, semArtigos].map(function (f) {
+    return f.replace(/^(\S+)/, function (w) { var v = API.n(w); v = __verbos[v] || v; return v === 'mostrar' ? 'listar' : v === 'listar' ? 'mostrar' : w; });
+  });
+  return [String(texto).trim(), frase, semArtigos].concat(sin).filter(function (v, i, l) { return v && l.indexOf(v) === i; });
 }
 
 // ---------- idiomas (ver TRADUCAO.md) ----------

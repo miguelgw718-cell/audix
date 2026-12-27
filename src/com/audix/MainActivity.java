@@ -55,6 +55,13 @@ public class MainActivity extends Activity {
         tela.setOrientation(LinearLayout.VERTICAL);
         tela.setPadding(40, 60, 40, 60);
         texto("audix", 34, 0xFF22E06B);
+        TextView marca = (TextView) tela.getChildAt(tela.getChildCount() - 1);
+        int lado = (int) (40 * getResources().getDisplayMetrics().density);
+        android.graphics.drawable.Drawable icone = getApplicationInfo().loadIcon(getPackageManager());
+        icone.setBounds(0, 0, lado, lado);
+        marca.setCompoundDrawables(icone, null, null, null);
+        marca.setCompoundDrawablePadding(lado / 4);
+        marca.setGravity(android.view.Gravity.CENTER_VERTICAL);
         texto(Idioma.t(MainActivity.this, "terminal por voz", "voice terminal", "terminal por voz"), 16, 0xFFAAAAAA);
 
         botao(marca(checkSelfPermission("android.permission.RECORD_AUDIO") == 0) + Idioma.t(MainActivity.this, "Microfone e notificações", "Microphone and notifications", "Micrófono y notificaciones"), new Runnable() { public void run() {

@@ -178,6 +178,11 @@ public class TerminalService extends Service implements RecognitionListener {
         LinearLayout.LayoutParams margem = new LinearLayout.LayoutParams(-2, -2);
         margem.leftMargin = dp(8);
         topo.addView(ocultar, margem);
+        TextView marca = new TextView(this);
+        marca.setText("audix");
+        marca.setTextColor(0xFF22E06B);
+        marca.setTextSize(16);
+        janela.addView(marca, new LinearLayout.LayoutParams(-2, -2));
         janela.addView(topo, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout corpo = new LinearLayout(this);

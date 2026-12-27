@@ -1,14 +1,29 @@
 var nome = "listar arquivos";
-var descricao = "listar arquivos (de 6 em 6: próximo / anterior)";
+var descricao = "listar arquivos / ordenar por nome, data, tamanho ou tipo (decrescente)";
 var documentacao = [
-  "listar arquivos: mostra a pasta atual, de 6 em 6.",
-  "Use próximo e anterior para mudar de parte."
+  "listar arquivos ou mostrar arquivos: 6 por vez. próximo / anterior.",
+  "ordenar por nome, data, tamanho ou tipo. Acrescente decrescente para inverter.",
+  "Depois: abrir 2, editar 2, deletar 2, ou use o nome."
 ];
 var prioridade = 30;
 
+var chaves = { nome: "nome", alfabetica: "nome", "ordem alfabetica": "nome", name: "nome", nombre: "nome",
+  data: "data", date: "data", fecha: "data", tamanho: "tamanho", size: "tamanho", "tamano": "tamanho", tipo: "tipo", type: "tipo" };
+
 function comando(texto) {
-  if (!/^(listar|listar arquivos|(listar|mostrar|ver)( (os|meus|todos os))? arquivos|quais (sao )?(os )?arquivos)( (da|desta|dessa)( pasta)?)?$/.test(n(texto))) return false;
+  var t = n(texto);
+  var o = t.match(/^(?:(?:mudar (?:a )?ordem|ordenar|organizar|sort|order)(?: (?:os )?(?:arquivos|files|archivos))?(?: (?:por|para|by))?) (ordem alfabetica|[a-z]+)( decrescente| descending| descendente)?$/);
+  if (o && chaves[o[1]]) memoria.gravar("ordem", chaves[o[1]] + (o[2] ? " -" : ""));
+  else if (!/^(listar|listar arquivos|(listar|mostrar|ver)( (os|meus|todos os))? arquivos|quais (sao )?(os )?arquivos)( (da|desta|dessa)( pasta)?)?$/.test(t)) return false;
+  var ordem = memoria.ler("ordem", "nome").split(" "), k = ordem[0];
+  function valor(x) {
+    if (k === "tipo") return x.pasta ? "" : (x.nome.match(/\.[^.]*$/) || [" "])[0].toLowerCase();
+    return k === "nome" ? n(x.nome) : x[k] || 0;
+  }
   var p = usar("mudar pasta").atual();
-  var itens = arq.listar(p).map(function (x) { return x.nome + (x.pasta ? "/" : ""); });
-  return usar("páginas").mostrar(p, itens);
+  var l = arq.listar(p).sort(function (a, b) {
+    var x = valor(a), y = valor(b);
+    return (x < y ? -1 : x > y ? 1 : n(a.nome).localeCompare(n(b.nome))) * (ordem[1] ? -1 : 1);
+  });
+  return usar("páginas").mostrar(p, l.map(function (x) { return x.nome + (x.pasta ? "/" : ""); }));
 }

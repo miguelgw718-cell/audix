@@ -46,6 +46,7 @@ Qualquer pasta acessível por https (ou o link de um repositório GitHub), com o
 "falar resultados" liga a leitura em voz alta, inclusive das perguntas.
 
 ## Recompilar
+Passo a passo em [COMPILAR.md](COMPILAR.md).
 Defina a senha em `AUDIX_KS_PASS` e rode `./compilar.sh`. Guarde o `audix.keystore` e a senha: eles são necessários para atualizar o app sem desinstalar.
 
 ## Teste dos comandos

@@ -27,8 +27,9 @@ function achar(falado, tipo) {
     function (x) { return chave(x.nome.replace(/\.[^.]+$/, "")) === k; },
     function (x) { return chave(x.nome).indexOf(k) === 0; }
   ];
-  if (/^\d+$/.test(k)) {
-    var item = usar("páginas").item(Number(k));
+  var num = /^\d+$/.test(k) ? Number(k) : numero(falado);
+  if (num) {
+    var item = usar("páginas").item(num);
     if (item) testes.push(function (x) { return x.nome === item.replace(/\/$/, ""); });
   }
   for (var i = 0; i < testes.length; i++) {

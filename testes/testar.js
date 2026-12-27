@@ -151,6 +151,13 @@ mem.__semsd = true; diz('cartão sd', 'não achei um cartão SD'); delete mem.__
 // v2.7
 for (const f of ['root', 'r o o t', 'R O O T', 'R.O.O.T.', 'super usuário', 'superusuário', 'ativar super usuário', 'modo r o o t']) diz(f, 'exec:su');
 for (const f of ['sair do root', 'sair do r o o t', 'sair do super usuário', 'desativar superusuário']) diz(f, 'root desativado');
+// v3.3
+diz('mostrar arquivos', 'parte 1'); diz('mostrar apps', 'aplicativos');
+diz('ordenar por nome decrescente', /1\. nota|1\. Fotos|1\. a7/);
+diz('ordenar por tamanho', 'parte 1'); diz('ordenar por nome', '1. a1.txt');
+diz('deletar 1', 'nada foi apagado', ['não']);
+diz('digitar', 'texto', ['teclado de voz', 'Olá', 'colocar espaço', '5', 'x', 'deletar caractere', 'fechar teclado']);
+total++; if (!perguntas.some(p => p.startsWith('teclado: Olá 5|'))) { falhas++; console.log('FALHOU teclado', perguntas.slice(-3)); }
 console.log(`${total - falhas}/${total} testes passaram`);
 fs.rmSync(raiz, { recursive: true });
 process.exit(falhas ? 1 : 0);

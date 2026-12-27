@@ -505,7 +505,7 @@ class Motor {
             boolean raiz = f.getCanonicalPath().equals("/");
             if (l != null && !(raiz && l.length == 0)) {
                 Arrays.sort(l);
-                for (File x : l) r.put(new JSONObject().put("nome", x.getName()).put("pasta", x.isDirectory()));
+                for (File x : l) r.put(new JSONObject().put("nome", x.getName()).put("pasta", x.isDirectory()).put("data", x.lastModified()).put("tamanho", x.length()));
                 return r;
             }
             if (root) {

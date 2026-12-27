@@ -8,7 +8,11 @@ var prioridade = 20;
 
 function comando(texto) {
   var r = resto(texto, "abrir(?: o)? arquivo");
-  if (r === null) return false;
+  if (r === null) {
+    var q = resto(texto, "abrir(?: (?:o )?(?:item|numero))?");
+    if (!q || !numero(q) || !usar("páginas").item(numero(q))) return false;
+    r = q;
+  }
   var m = usar("mudar pasta");
   var p = m.achar(r || entrada("qual arquivo?"), "arquivo");
   if (!p) return "não achei o arquivo " + r;

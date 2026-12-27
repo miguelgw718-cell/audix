@@ -295,7 +295,15 @@ public class AudixService extends AccessibilityService {
         try {
             if ((Boolean) n.getClass().getMethod("isShowingHintText").invoke(n)) return "";
         } catch (Exception ignorado) {}
-        return n.getText() == null ? "" : n.getText().toString();
+        String s = n.getText() == null ? "" : n.getText().toString();
+        try {
+            Object dica = n.getClass().getMethod("getHintText").invoke(n);
+            if (dica != null && s.equals(dica.toString())) return "";
+        } catch (Exception ignorado) {}
+        // alguns apps (ex.: mensageiros) mostram a dica como se fosse texto, sem cursor
+        if (n.getTextSelectionStart() <= 0 && n.getTextSelectionEnd() <= 0 && (s.equals(String.valueOf(n.getContentDescription()))
+                || s.matches("(?i)(mensagem|message|mensaje|digite uma mensagem|type a message|pesquisar|search|buscar)(\u2026|\\.\\.\\.)?"))) return "";
+        return s;
     }
     private boolean definir(AccessibilityNodeInfo n, String s, int cursor) {
         Bundle a = new Bundle();
