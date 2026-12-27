@@ -67,6 +67,7 @@ public class TerminalService extends Service implements RecognitionListener {
             public void onInit(int status) { if (status == TextToSpeech.SUCCESS) tts.setLanguage(Locale.forLanguageTag(Idioma.voz(TerminalService.this))); }
         });
         criarJanela();
+        devolverSom.run();
     }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
@@ -79,9 +80,12 @@ public class TerminalService extends Service implements RecognitionListener {
     }
 
     @Override public void onDestroy() {
+        h.removeCallbacksAndMessages(null);
         ligado = false;
         respostas.offer(CANCELADO);
         pararEscuta();
+        h.removeCallbacks(devolverSom);
+        devolverSom.run();
         if (tts != null) tts.shutdown();
         if (motor != null) motor.fechar();
         if (janela != null && janela.getParent() != null) gerente().removeView(janela);
@@ -178,11 +182,21 @@ public class TerminalService extends Service implements RecognitionListener {
         LinearLayout.LayoutParams margem = new LinearLayout.LayoutParams(-2, -2);
         margem.leftMargin = dp(8);
         topo.addView(ocultar, margem);
-        TextView marca = new TextView(this);
-        marca.setText("audix");
+        final TextView marca = new TextView(this);
+        marca.setSingleLine(true);
+        marca.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        new Runnable() {
+            public void run() {
+                String pasta = getSharedPreferences("audix", MODE_PRIVATE).getString("pasta",
+                        android.os.Environment.getExternalStorageDirectory().getAbsolutePath());
+                String prompt = "audix:" + pasta + (Motor.emRoot ? " #" : " $");
+                if (!prompt.contentEquals(marca.getText())) marca.setText(prompt);
+                h.postDelayed(this, 500);
+            }
+        }.run();
         marca.setTextColor(0xFF22E06B);
         marca.setTextSize(16);
-        janela.addView(marca, new LinearLayout.LayoutParams(-2, -2));
+        janela.addView(marca, new LinearLayout.LayoutParams(-1, -2));
         janela.addView(topo, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout corpo = new LinearLayout(this);
@@ -324,6 +338,27 @@ public class TerminalService extends Service implements RecognitionListener {
     }
 
     // ---------- voz ----------
+    // notificação no mudo enquanto ouve; a marca salva permite restaurar mesmo se o app for fechado à força
+    private final Runnable devolverSom = new Runnable() {
+        public void run() {
+            android.content.SharedPreferences p = getSharedPreferences("audix", MODE_PRIVATE);
+            if (p.getBoolean("mudo", false) && ajustarNotificacao(android.media.AudioManager.ADJUST_UNMUTE))
+                p.edit().remove("mudo").apply();
+        }
+    };
+    private boolean ajustarNotificacao(int ajuste) {
+        try {
+            ((android.media.AudioManager) getSystemService(AUDIO_SERVICE))
+                    .adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, ajuste, 0);
+            return true;
+        } catch (SecurityException semPermissao) { return false; } // ex.: modo Não perturbe
+    }
+    private void silenciar() {
+        h.removeCallbacks(devolverSom);
+        android.media.AudioManager a = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        if (!a.isStreamMute(android.media.AudioManager.STREAM_NOTIFICATION) && ajustarNotificacao(android.media.AudioManager.ADJUST_MUTE))
+            getSharedPreferences("audix", MODE_PRIVATE).edit().putBoolean("mudo", true).apply();
+    }
     private final Runnable iniciarEscuta = new Runnable() {
         public void run() {
             if (!ligado || ouvindo || falando || (ocupado && !aguardando)) return;
@@ -335,6 +370,7 @@ public class TerminalService extends Service implements RecognitionListener {
                 rec = SpeechRecognizer.createSpeechRecognizer(TerminalService.this);
                 rec.setRecognitionListener(TerminalService.this);
             }
+            silenciar();
             ouvindo = true;
             microfone.invalidate();
             rec.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -349,6 +385,7 @@ public class TerminalService extends Service implements RecognitionListener {
         if (rec != null) { rec.destroy(); rec = null; }
         ouvindo = false;
         if (microfone != null) microfone.invalidate();
+        h.postDelayed(devolverSom, 700); // espera o bipe de fim passar
     }
 
     void falar(final String texto) {
@@ -422,7 +459,7 @@ public class TerminalService extends Service implements RecognitionListener {
     @Override public void onError(int erro) {
         ouvindo = false;
         microfone.invalidate();
-        if (erro == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { mostrar(Idioma.t(TerminalService.this, "permita o microfone no app audix", "allow the microphone in the audix app", "permite el micrófono en la app audix")); return; }
+        if (erro == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { devolverSom.run(); mostrar(Idioma.t(TerminalService.this, "permita o microfone no app audix", "allow the microphone in the audix app", "permite el micrófono en la app audix")); return; }
         if (erro != SpeechRecognizer.ERROR_NO_MATCH && erro != SpeechRecognizer.ERROR_SPEECH_TIMEOUT && rec != null) {
             rec.destroy();
             rec = null;

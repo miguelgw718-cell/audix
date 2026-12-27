@@ -49,6 +49,7 @@ class Motor {
     private WebView web;
     private boolean pronto;
     private volatile boolean root;
+    static volatile boolean emRoot; // para o "#" da janela
     private final String chave = java.util.UUID.randomUUID().toString();
 
     Motor(TerminalService s) {
@@ -310,16 +311,16 @@ class Motor {
         if (m.equals("sistema.shell")) return shell(s0, root, null);
         if (m.equals("sistema.root")) {
             JSONObject r = shell("id", true, null);
-            root = r.getBoolean("ok") && r.getString("saida").contains("uid=0");
+            emRoot = root = r.getBoolean("ok") && r.getString("saida").contains("uid=0");
             return root;
         }
         if (m.equals("sistema.exec")) {
             if (!s0.trim().equals("su")) return shell(s0, root, null);
             JSONObject r = shell("id", true, null); // "su" sozinho: ativa o modo root
-            root = r.getBoolean("ok") && r.getString("saida").contains("uid=0");
+            emRoot = root = r.getBoolean("ok") && r.getString("saida").contains("uid=0");
             return r.put("ok", root);
         }
-        if (m.equals("sistema.sairRoot")) { root = false; return true; }
+        if (m.equals("sistema.sairRoot")) { emRoot = root = false; return true; }
         if (m.equals("sistema.apps")) {
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> l = servico.getPackageManager().queryIntentActivities(i, 0);
