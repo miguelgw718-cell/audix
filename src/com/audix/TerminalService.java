@@ -64,7 +64,7 @@ public class TerminalService extends Service implements RecognitionListener {
         aviso();
         motor = new Motor(this);
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
-            public void onInit(int status) { if (status == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("pt", "BR")); }
+            public void onInit(int status) { if (status == TextToSpeech.SUCCESS) tts.setLanguage(Locale.forLanguageTag(Idioma.voz(TerminalService.this))); }
         });
         criarJanela();
     }
@@ -92,11 +92,11 @@ public class TerminalService extends Service implements RecognitionListener {
 
     void ligar(boolean v) {
         ligado = v;
-        if (v) { mostrar("diga um comando"); ouvir(100); }
+        if (v) { mostrar(Idioma.t(TerminalService.this, "diga um comando", "say a command", "di un comando")); ouvir(100); }
         else {
             if (aguardando) respostas.offer(CANCELADO);
             pararEscuta();
-            ouvido.setText("terminal desligado");
+            ouvido.setText(Idioma.t(TerminalService.this, "terminal desligado", "terminal off", "terminal apagado"));
         }
         ocultar.setVisibility(v ? View.GONE : View.VISIBLE); // só dá para ocultar pelo botão com o terminal desligado
         if (bolha != null) bolha.invalidate();
@@ -109,15 +109,15 @@ public class TerminalService extends Service implements RecognitionListener {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             Class<?> canal = Class.forName("android.app.NotificationChannel");
-            Object c = canal.getConstructor(String.class, CharSequence.class, int.class).newInstance("audix", "Terminal audix", 2);
+            Object c = canal.getConstructor(String.class, CharSequence.class, int.class).newInstance("audix", Idioma.t(TerminalService.this, "Terminal audix", "audix terminal", "Terminal audix"), 2);
             NotificationManager.class.getMethod("createNotificationChannel", canal).invoke(nm, c);
             Notification.Builder b = new Notification.Builder(this);
             Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, "audix");
             b.setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("audix")
-                    .setContentText(ligado ? "ouvindo" : "desligado").setOngoing(true)
+                    .setContentText(ligado ? Idioma.t(TerminalService.this, "ouvindo", "listening", "escuchando") : Idioma.t(TerminalService.this, "desligado", "off", "apagado")).setOngoing(true)
                     .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0x04000000))
-                    .addAction(0, ligado ? "Desligar" : "Ligar", acao("alternar", 1))
-                    .addAction(0, "Fechar", acao("sair", 2));
+                    .addAction(0, ligado ? Idioma.t(TerminalService.this, "Desligar", "Turn off", "Apagar") : Idioma.t(TerminalService.this, "Ligar", "Turn on", "Encender"), acao("alternar", 1))
+                    .addAction(0, Idioma.t(TerminalService.this, "Fechar", "Close", "Cerrar"), acao("sair", 2));
             startForeground(1, b.build());
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -167,12 +167,12 @@ public class TerminalService extends Service implements RecognitionListener {
 
         LinearLayout topo = new LinearLayout(this);
         topo.setGravity(Gravity.END);
-        topo.addView(botaoTopo("repo", "definir repositório", new View.OnClickListener() {
+        topo.addView(botaoTopo("repo", Idioma.t(TerminalService.this, "definir repositório", "set repository", "definir repositorio"), new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(TerminalService.this, MainActivity.class).putExtra("repo", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             }
         }));
-        ocultar = botaoTopo("ocultar", "ocultar janela", new View.OnClickListener() {
+        ocultar = botaoTopo(Idioma.t(TerminalService.this, "ocultar", "hide", "ocultar"), Idioma.t(TerminalService.this, "ocultar janela", "hide window", "ocultar ventana"), new View.OnClickListener() {
             public void onClick(View v) { minimizar(true); }
         });
         LinearLayout.LayoutParams margem = new LinearLayout.LayoutParams(-2, -2);
@@ -212,7 +212,7 @@ public class TerminalService extends Service implements RecognitionListener {
 
     private void criarBolha() {
         bolha = new Microfone(this, true);
-        bolha.setContentDescription("abrir a janela do audix");
+        bolha.setContentDescription(Idioma.t(TerminalService.this, "abrir a janela do audix", "open the audix window", "abrir la ventana de audix"));
         bolhaParams = flutuante(dp(68), dp(68), Gravity.BOTTOM | Gravity.RIGHT);
         bolhaParams.x = dp(12);
         bolhaParams.y = dp(90);
@@ -276,7 +276,7 @@ public class TerminalService extends Service implements RecognitionListener {
     private class Microfone extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final boolean bolinha;
-        Microfone(Context c, boolean bolinha) { super(c); this.bolinha = bolinha; setContentDescription("ligar ou desligar o terminal"); }
+        Microfone(Context c, boolean bolinha) { super(c); this.bolinha = bolinha; setContentDescription(Idioma.t(TerminalService.this, "ligar ou desligar o terminal", "turn the terminal on or off", "encender o apagar el terminal")); }
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), meio = w / 2f;
             float u = w / (bolinha ? 27f : 28f); // unidade do desenho
@@ -323,7 +323,7 @@ public class TerminalService extends Service implements RecognitionListener {
         public void run() {
             if (!ligado || ouvindo || falando || (ocupado && !aguardando)) return;
             if (!SpeechRecognizer.isRecognitionAvailable(TerminalService.this)) {
-                mostrar("instale ou ative o reconhecimento de voz do Google");
+                mostrar(Idioma.t(TerminalService.this, "instale ou ative o reconhecimento de voz do Google", "install or enable Google speech recognition", "instala o activa el reconocimiento de voz de Google"));
                 return;
             }
             if (rec == null) {
@@ -334,7 +334,7 @@ public class TerminalService extends Service implements RecognitionListener {
             microfone.invalidate();
             rec.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Idioma.voz(TerminalService.this))
                     .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName()));
         }
     };
@@ -389,7 +389,7 @@ public class TerminalService extends Service implements RecognitionListener {
         }
         ouvido.setText(texto);
         // quando um comando espera resposta, ele não passa pelos .audix: desliga direto
-        if (aguardando && (n.equals("desligar terminal") || n.equals("parar de ouvir"))) { ligar(false); return; }
+        if (aguardando && (n.equals("desligar terminal") || n.equals("parar de ouvir") || n.equals("stop listening") || n.equals("dejar de escuchar"))) { ligar(false); return; }
         if (aguardando) {
             aguardando = false;
             respostas.offer(n.equals("cancelar") ? CANCELADO : texto);
@@ -417,7 +417,7 @@ public class TerminalService extends Service implements RecognitionListener {
     @Override public void onError(int erro) {
         ouvindo = false;
         microfone.invalidate();
-        if (erro == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { mostrar("permita o microfone no app audix"); return; }
+        if (erro == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { mostrar(Idioma.t(TerminalService.this, "permita o microfone no app audix", "allow the microphone in the audix app", "permite el micrófono en la app audix")); return; }
         if (erro != SpeechRecognizer.ERROR_NO_MATCH && erro != SpeechRecognizer.ERROR_SPEECH_TIMEOUT && rec != null) {
             rec.destroy();
             rec = null;

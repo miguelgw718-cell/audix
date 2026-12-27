@@ -31,7 +31,7 @@ function editor(caminho) {
   function salvar() { arq.escrever(caminho, linhas.join("\n") + "\n"); sujo = false; }
 
   while (true) {
-    var fala = entrada(vista()), t = n(fala), m, i;
+    var fala = falaDoEditor(entrada(vista())), t = n(fala), m, i;
     aviso = "";
     if (t === "sair" || t === "fechar") {
       if (sujo && confirmar("salvar antes de sair?")) salvar();

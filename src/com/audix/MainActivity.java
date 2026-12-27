@@ -33,10 +33,10 @@ public class MainActivity extends Activity {
             prefs.edit().putBoolean("iconePedido", true).apply();
             fixarIcone();
         }
-        if (getIntent().getBooleanExtra("repo", false)) pedir("repositorio", "Repositório (https://... ou http://localhost)");
+        if (getIntent().getBooleanExtra("repo", false)) pedir("repositorio", Idioma.t(MainActivity.this, "Repositório (https://... ou http://localhost)", "Repository (https://... or http://localhost)", "Repositorio (https://... o http://localhost)"));
     }
     @Override protected void onNewIntent(Intent i) {
-        if (i.getBooleanExtra("repo", false)) pedir("repositorio", "Repositório (https://... ou http://localhost)");
+        if (i.getBooleanExtra("repo", false)) pedir("repositorio", Idioma.t(MainActivity.this, "Repositório (https://... ou http://localhost)", "Repository (https://... or http://localhost)", "Repositorio (https://... o http://localhost)"));
     }
     @Override protected void onResume() { super.onResume(); montar(); }
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { montar(); }
@@ -55,60 +55,68 @@ public class MainActivity extends Activity {
         tela.setOrientation(LinearLayout.VERTICAL);
         tela.setPadding(40, 60, 40, 60);
         texto("audix", 34, 0xFF22E06B);
-        texto("terminal por voz", 16, 0xFFAAAAAA);
+        texto(Idioma.t(MainActivity.this, "terminal por voz", "voice terminal", "terminal por voz"), 16, 0xFFAAAAAA);
 
-        botao(marca(checkSelfPermission("android.permission.RECORD_AUDIO") == 0) + "Microfone e notificações", new Runnable() { public void run() {
+        botao(marca(checkSelfPermission("android.permission.RECORD_AUDIO") == 0) + Idioma.t(MainActivity.this, "Microfone e notificações", "Microphone and notifications", "Micrófono y notificaciones"), new Runnable() { public void run() {
             requestPermissions(new String[]{"android.permission.RECORD_AUDIO", "android.permission.POST_NOTIFICATIONS"}, 1);
         } });
-        botao(marca(Settings.canDrawOverlays(this)) + "Aparecer sobre outros apps", new Runnable() { public void run() {
+        botao(marca(Settings.canDrawOverlays(this)) + Idioma.t(MainActivity.this, "Aparecer sobre outros apps", "Display over other apps", "Mostrar sobre otras apps"), new Runnable() { public void run() {
             abrir(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
         } });
-        botao(marca(temArquivos()) + "Acesso aos arquivos", new Runnable() { public void run() {
+        botao(marca(temArquivos()) + Idioma.t(MainActivity.this, "Acesso aos arquivos", "File access", "Acceso a archivos"), new Runnable() { public void run() {
             if (android.os.Build.VERSION.SDK_INT >= 30)
                 abrir(new Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION", Uri.parse("package:" + getPackageName())));
             else requestPermissions(new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 2);
         } });
-        botao(marca(temAcessibilidade()) + "Acessibilidade", new Runnable() { public void run() {
+        botao(marca(temAcessibilidade()) + Idioma.t(MainActivity.this, "Acessibilidade", "Accessibility", "Accesibilidad"), new Runnable() { public void run() {
             abrir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         } });
-        texto("Se a acessibilidade aparecer bloqueada (\"configuração restrita\"): botão abaixo > menu ⋮ > Permitir configurações restritas.", 12, 0xFF888888);
-        botao("Informações do app", new Runnable() { public void run() {
+        texto(Idioma.t(MainActivity.this, "Se a acessibilidade aparecer bloqueada (\"configuração restrita\"): botão abaixo > menu ⋮ > Permitir configurações restritas.", "If accessibility is blocked (\"restricted setting\"): button below > ⋮ menu > Allow restricted settings.", "Si la accesibilidad aparece bloqueada (\"ajuste restringido\"): botón de abajo > menú ⋮ > Permitir ajustes restringidos."), 12, 0xFF888888);
+        botao(Idioma.t(MainActivity.this, "Informações do app", "App info", "Información de la app"), new Runnable() { public void run() {
             abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
         } });
 
         if (android.os.Build.VERSION.SDK_INT >= 31)
-            botao(marca(checkSelfPermission("android.permission.BLUETOOTH_CONNECT") == 0) + "Bluetooth (dispositivos próximos)", new Runnable() { public void run() {
+            botao(marca(checkSelfPermission("android.permission.BLUETOOTH_CONNECT") == 0) + Idioma.t(MainActivity.this, "Bluetooth (dispositivos próximos)", "Bluetooth (nearby devices)", "Bluetooth (dispositivos cercanos)"), new Runnable() { public void run() {
                 requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, 3);
             } });
-        botao("Colocar ícone na tela inicial", new Runnable() { public void run() { fixarIcone(); } });
-        botao("Falar resultados em voz alta: " + ("1".equals(prefs.getString("falar", "")) ? "LIGADO" : "desligado"), new Runnable() { public void run() {
+        botao(Idioma.t(MainActivity.this, "Colocar ícone na tela inicial", "Add icon to home screen", "Añadir icono al inicio"), new Runnable() { public void run() { fixarIcone(); } });
+        final String[] ids_ = {"", "pt", "en", "es"}, nomes_ = {"Auto", "Português", "English", "Español"};
+        int atual_ = java.util.Arrays.asList(ids_).indexOf(prefs.getString("idioma", ""));
+        final int prox_ = (Math.max(atual_, 0) + 1) % 4;
+        botao("🌐 " + nomes_[Math.max(atual_, 0)], new Runnable() { public void run() {
+            prefs.edit().putString("idioma", ids_[prox_]).apply();
+            stopService(new Intent(MainActivity.this, TerminalService.class));
+            recreate();
+        } });
+        botao(Idioma.t(MainActivity.this, "Falar resultados em voz alta: ", "Speak results aloud: ", "Leer resultados en voz alta: ") + ("1".equals(prefs.getString("falar", "")) ? Idioma.t(MainActivity.this, "LIGADO", "ON", "ACTIVADO") : Idioma.t(MainActivity.this, "desligado", "off", "desactivado")), new Runnable() { public void run() {
             prefs.edit().putString("falar", "1".equals(prefs.getString("falar", "")) ? "" : "1").apply();
             montar();
         } });
-        botao("▶ LIGAR TERMINAL", new Runnable() { public void run() {
+        botao(Idioma.t(MainActivity.this, "▶ LIGAR TERMINAL", "▶ START TERMINAL", "▶ ENCENDER TERMINAL"), new Runnable() { public void run() {
             if (checkSelfPermission("android.permission.RECORD_AUDIO") != 0 || !Settings.canDrawOverlays(MainActivity.this)) {
-                new AlertDialog.Builder(MainActivity.this).setMessage("Libere o microfone e \"aparecer sobre outros apps\" primeiro.").setPositiveButton("OK", null).show();
+                new AlertDialog.Builder(MainActivity.this).setMessage(Idioma.t(MainActivity.this, "Libere o microfone e \"aparecer sobre outros apps\" primeiro.", "Allow the microphone and \"display over other apps\" first.", "Permite primero el micrófono y \"mostrar sobre otras apps\".")).setPositiveButton("OK", null).show();
                 return;
             }
             startService(new Intent(MainActivity.this, TerminalService.class));
         } });
-        botao("■ Fechar terminal", new Runnable() { public void run() { stopService(new Intent(MainActivity.this, TerminalService.class)); } });
+        botao(Idioma.t(MainActivity.this, "■ Fechar terminal", "■ Close terminal", "■ Cerrar terminal"), new Runnable() { public void run() { stopService(new Intent(MainActivity.this, TerminalService.class)); } });
 
-        botao("Repositório: " + prefs.getString("repositorio", "(não definido)"), new Runnable() { public void run() {
-            pedir("repositorio", "Repositório (https://... ou http://localhost)");
+        botao(Idioma.t(MainActivity.this, "Repositório: ", "Repository: ", "Repositorio: ") + prefs.getString("repositorio", Idioma.t(MainActivity.this, "(não definido)", "(not set)", "(sin definir)")), new Runnable() { public void run() {
+            pedir("repositorio", Idioma.t(MainActivity.this, "Repositório (https://... ou http://localhost)", "Repository (https://... or http://localhost)", "Repositorio (https://... o http://localhost)"));
         } });
-        botao("Palavra de ativação: " + (prefs.getString("ativacao", "").length() == 0 ? "(nenhuma)" : prefs.getString("ativacao", "")), new Runnable() { public void run() {
-            pedir("ativacao", "Só executa frases que começam com (vazio = todas)");
+        botao(Idioma.t(MainActivity.this, "Palavra de ativação: ", "Wake word: ", "Palabra de activación: ") + (prefs.getString("ativacao", "").length() == 0 ? Idioma.t(MainActivity.this, "(nenhuma)", "(none)", "(ninguna)") : prefs.getString("ativacao", "")), new Runnable() { public void run() {
+            pedir("ativacao", Idioma.t(MainActivity.this, "Só executa frases que começam com (vazio = todas)", "Only run phrases that start with (empty = all)", "Solo ejecuta frases que empiezan con (vacío = todas)"));
         } });
-        botao("Restaurar comandos originais", new Runnable() { public void run() {
+        botao(Idioma.t(MainActivity.this, "Restaurar comandos originais", "Restore original commands", "Restaurar comandos originales"), new Runnable() { public void run() {
             Motor.instalarPadrao(MainActivity.this, true);
             recarregar();
         } });
 
         final List<String> ids = Motor.ordem(this);
-        texto("\nComandos instalados (" + ids.size() + "), na ordem de prioridade:", 16, 0xFFFFFFFF);
-        texto("toque no nome: documentação e permissões; ▲ ▼ prioridade; ✕ desinstala", 12, 0xFF888888);
-        botao("Restaurar ordem original", new Runnable() { public void run() {
+        texto(Idioma.t(MainActivity.this, "\nComandos instalados (", "\nInstalled commands (", "\nComandos instalados (") + ids.size() + Idioma.t(MainActivity.this, "), na ordem de prioridade:", "), in priority order:", "), en orden de prioridad:"), 16, 0xFFFFFFFF);
+        texto(Idioma.t(MainActivity.this, "toque no nome: documentação e permissões; ▲ ▼ prioridade; ✕ desinstala", "tap a name: documentation and permissions; ▲ ▼ priority; ✕ uninstall", "toca el nombre: documentación y permisos; ▲ ▼ prioridad; ✕ desinstala"), 12, 0xFF888888);
+        botao(Idioma.t(MainActivity.this, "Restaurar ordem original", "Restore original order", "Restaurar orden original"), new Runnable() { public void run() {
             prefs.edit().remove("ordem").apply();
             recarregar();
         } });
@@ -125,8 +133,8 @@ public class MainActivity extends Activity {
 
     private void linha(final List<String> ids, final int i) {
         String codigo = Motor.ler(new File(Motor.pasta(this), ids.get(i) + ".audix"));
-        final String nome = Motor.nomeDe(codigo) != null ? Motor.nomeDe(codigo) : ids.get(i);
-        final String doc = Motor.documentacaoDe(codigo);
+        final String nome = Idioma.trad(this, "nomes", ids.get(i), Motor.nomeDe(codigo) != null ? Motor.nomeDe(codigo) : ids.get(i));
+        final String doc = Idioma.trad(this, "docs", ids.get(i), Motor.documentacaoDe(codigo));
         final String id = ids.get(i), fonte = codigo;
         final boolean original = Motor.ehOriginal(this, id);
         LinearLayout l = new LinearLayout(this);
@@ -135,7 +143,7 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             AlertDialog.Builder d = new AlertDialog.Builder(MainActivity.this).setTitle(nome).setMessage(doc).setPositiveButton("OK", null);
-            if (!original) d.setNeutralButton("Permissões", new DialogInterface.OnClickListener() {
+            if (!original) d.setNeutralButton(Idioma.t(MainActivity.this, "Permissões", "Permissions", "Permisos"), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface x, int w) { permissoes(id, nome, fonte); }
             });
             d.show();
@@ -145,10 +153,10 @@ public class MainActivity extends Activity {
             Button x = new Button(this);
             x.setText("✕");
             x.setTextColor(0xFFFF6666);
-            x.setContentDescription("desinstalar " + nome);
+            x.setContentDescription(Idioma.t(MainActivity.this, "desinstalar ", "uninstall ", "desinstalar ") + nome);
             x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                new AlertDialog.Builder(MainActivity.this).setTitle("Desinstalar \"" + nome + "\"?").setNegativeButton("Cancelar", null)
-                        .setPositiveButton("Desinstalar", new DialogInterface.OnClickListener() {
+                new AlertDialog.Builder(MainActivity.this).setTitle("Desinstalar \"" + nome + "\"?").setNegativeButton(Idioma.t(MainActivity.this, "Cancelar", "Cancel", "Cancelar"), null)
+                        .setPositiveButton(Idioma.t(MainActivity.this, "Desinstalar", "Uninstall", "Desinstalar"), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int w) { Motor.apagarComando(MainActivity.this, id); recarregar(); }
                         }).show();
             } });
@@ -157,7 +165,7 @@ public class MainActivity extends Activity {
         for (final int passo : new int[]{-1, 1}) {
             Button s = new Button(this);
             s.setText(passo < 0 ? "▲" : "▼");
-            s.setContentDescription((passo < 0 ? "subir " : "descer ") + nome);
+            s.setContentDescription((passo < 0 ? Idioma.t(MainActivity.this, "subir ", "move up ", "subir ") : Idioma.t(MainActivity.this, "descer ", "move down ", "bajar ")) + nome);
             s.setEnabled(i + passo >= 0 && i + passo < ids.size());
             s.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 Collections.swap(ids, i, i + passo);
@@ -172,15 +180,15 @@ public class MainActivity extends Activity {
     private void permissoes(final String id, String nome, String codigo) {
         final String[] chaves = {"tela", "sistema"};
         java.util.Set<String> atuais = Motor.permissoes(this, id, codigo);
-        new AlertDialog.Builder(this).setTitle("Permissões de " + nome)
-                .setMultiChoiceItems(new String[]{"Ler e controlar a tela", "Executar comandos do sistema (e root)"},
+        new AlertDialog.Builder(this).setTitle(Idioma.t(MainActivity.this, "Permissões de ", "Permissions for ", "Permisos de ") + nome)
+                .setMultiChoiceItems(new String[]{Idioma.t(MainActivity.this, "Ler e controlar a tela", "Read and control the screen", "Leer y controlar la pantalla"), Idioma.t(MainActivity.this, "Executar comandos do sistema (e root)", "Run system commands (and root)", "Ejecutar comandos del sistema (y root)")},
                         new boolean[]{atuais.contains("tela"), atuais.contains("sistema")},
                         new DialogInterface.OnMultiChoiceClickListener() {
                             public void onClick(DialogInterface d, int qual, boolean marcado) {
                                 Motor.permitir(MainActivity.this, id, chaves[qual], marcado);
                             }
                         })
-                .setPositiveButton("Pronto", null)
+                .setPositiveButton(Idioma.t(MainActivity.this, "Pronto", "Done", "Listo"), null)
                 .setOnDismissListener(new DialogInterface.OnDismissListener() {
                     public void onDismiss(DialogInterface d) { recarregar(); }
                 }).show();
@@ -201,7 +209,7 @@ public class MainActivity extends Activity {
             Class.forName("android.content.pm.ShortcutManager")
                     .getMethod("requestPinShortcut", info, android.content.IntentSender.class).invoke(sm, atalho, null);
         } catch (Exception e) {
-            android.widget.Toast.makeText(this, "Arraste o audix da lista de apps para a tela inicial", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, Idioma.t(MainActivity.this, "Arraste o audix da lista de apps para a tela inicial", "Drag audix from the app list to the home screen", "Arrastra audix de la lista de apps al inicio"), android.widget.Toast.LENGTH_LONG).show();
         }
     }
 
@@ -232,12 +240,12 @@ public class MainActivity extends Activity {
         final EditText e = new EditText(this);
         e.setSingleLine(true);
         e.setText(prefs.getString(chave, ""));
-        new AlertDialog.Builder(this).setTitle(titulo).setView(e).setNegativeButton("Cancelar", null)
-                .setPositiveButton("Salvar", new DialogInterface.OnClickListener() {
+        new AlertDialog.Builder(this).setTitle(titulo).setView(e).setNegativeButton(Idioma.t(MainActivity.this, "Cancelar", "Cancel", "Cancelar"), null)
+                .setPositiveButton(Idioma.t(MainActivity.this, "Salvar", "Save", "Guardar"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         String v = e.getText().toString().trim();
                         if (chave.equals("repositorio") && v.length() > 0 && !Motor.enderecoPermitido(v)) {
-                            android.widget.Toast.makeText(MainActivity.this, "Use https:// (http só em localhost)", android.widget.Toast.LENGTH_LONG).show();
+                            android.widget.Toast.makeText(MainActivity.this, Idioma.t(MainActivity.this, "Use https:// (http só em localhost)", "Use https:// (http only on localhost)", "Usa https:// (http solo en localhost)"), android.widget.Toast.LENGTH_LONG).show();
                             return;
                         }
                         if (v.length() == 0) prefs.edit().remove(chave).apply();

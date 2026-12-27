@@ -381,6 +381,7 @@ class Motor {
             return true;
         }
         // comandos instalados e repositório
+        if (m.equals("cmd.traducao")) return Motor.asset(servico, "traducao.json");
         if (m.equals("cmd.fontes")) {
             JSONArray r = new JSONArray();
             File[] l = pasta(servico).listFiles();
