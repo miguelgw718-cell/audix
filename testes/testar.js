@@ -20,6 +20,7 @@ function despachar(m, a) {
     case 'arq.criarPasta': if (fs.existsSync(a[0])) return false; fs.mkdirSync(a[0]); return true;
     case 'arq.criarArquivo': if (fs.existsSync(a[0])) return false; fs.writeFileSync(a[0], ''); return true;
     case 'arq.apagar': fs.rmSync(a[0], { recursive: true }); return true;
+    case 'arq.renomear': { const d = path.join(path.dirname(a[0]), a[1]); if (fs.existsSync(d)) return false; fs.renameSync(a[0], d); return true; }
     case 'sistema.apps': return ['WhatsApp', 'Câmera', 'YouTube'].map(x => ({ nome: x, pacote: 'p.' + x, classe: 'c' }));
     case 'cmd.fontes': return fs.readdirSync(cmds).map(f => ({ id: f.replace('.audix', ''), codigo: fs.readFileSync(path.join(cmds, f), 'utf8') }))
       .filter(f => extra[f.id] !== null).map(f => Object.assign(f, { interno: true, permissoes: [] })).concat(Object.entries(extra).filter(e => e[1]).map(e => ({ id: e[0], codigo: e[1], interno: false, permissoes: [...(perms[e[0]] || [])] })));
@@ -30,6 +31,8 @@ function despachar(m, a) {
     case 'cmd.apagar': extra[a[0]] = null; return true;
     case 'repo.url': return 'https://exemplo.test/r';
     case 'repo.baixar': return repoArquivos[a[0]] || null;
+    case 'sistema.tocando': return !mem.__mudo;
+    case 'tela.botaoInstalar': chamadas.push('inst:' + a[0]); return true;
     case 'tela.clicar': return a[0] <= 20;
     case 'tela.clicarTexto': return true;
     case 'tela.ler': return 'texto da tela';
@@ -158,6 +161,15 @@ diz('ordenar por tamanho', 'parte 1'); diz('ordenar por nome', '1. a1.txt');
 diz('deletar 1', 'nada foi apagado', ['não']);
 diz('digitar', 'texto', ['teclado de voz', 'Olá', 'colocar espaço', '5', 'x', 'deletar caractere', 'fechar teclado']);
 total++; if (!perguntas.some(p => p.startsWith('teclado: Olá 5|'))) { falhas++; console.log('FALHOU teclado', perguntas.slice(-3)); }
+// v3.7: música sem depender da tela
+for (const f of ['tocar música', 'toca a música', 'por favor toque uma música', 'pausar música', 'próxima música', 'música anterior', 'continuar']) diz(f, /^ \| (?!.*tela\.clicar).*sistema\.midia/);
+diz('tocar música Tempo Perdido', 'tocando Tempo Perdido'); diz('tocar em Enviar', 'tela.clicarTexto');
+mem.__mudo = true; diz('tocar música', 'intent.iniciar'); delete mem.__mudo;
+mem.idioma = 'en'; diz('play music', 'sistema.midia'); diz('next song', 'sistema.midia'); diz('play music Yesterday', 'tocando Yesterday'); delete mem.idioma;
+diz('criar arquivo velho ponto txt', 'criado'); diz('renomear velho para novo', 'renomeado para novo.txt'); existe('novo.txt');
+diz('buscar arquivos com novo no nome', 'novo.txt'); diz('procurar arquivos', 'novo.txt', ['novo']); diz('renomear 1', 'renomeado', ['outro']); existe('outro.txt');
+diz('criar arquivo jogo ponto apk', 'criado'); diz('buscar arquivos apk', 'jogo.apk'); diz('instalar 1', 'instalando', ['sim', 'atualizar']); diz('instalar apk jogo', 'cancelada', ['sim', 'cancelar']);
+diz('teclado de voz', 'teclado fechado', ['bom dia', 'apagar caractere', 'fechar teclado']);
 console.log(`${total - falhas}/${total} testes passaram`);
 fs.rmSync(raiz, { recursive: true });
 process.exit(falhas ? 1 : 0);

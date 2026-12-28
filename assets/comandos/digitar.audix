@@ -6,7 +6,28 @@ var documentacao = [
 ];
 var prioridade = 15;
 
+function teclado() {
+  var primeiro = true;
+  while (true) {
+    var f = entrada("teclado: diga o texto|\nfechar teclado para terminar");
+    var t = n(f).replace(/[.!?]+$/, "");
+    if (/^(fechar (o )?teclado|close keyboard|cerrar teclado)$/.test(t)) return "teclado fechado";
+    var r;
+    if (/^((colocar |inserir )?espaco|space|espacio)$/.test(t)) r = digitacao("digitar", " ");
+    else if (/^(deletar|apagar|delete|borrar) (caractere|caracter|character|letra)$/.test(t)) r = digitacao("apagarCaractere");
+    else if (/^(deletar|apagar|delete|borrar) (palavra|word|palabra)$/.test(t)) r = digitacao("apagarPalavra");
+    else if (t === "enter" || t === "enviar") r = digitacao("enter");
+    else {
+      var antes = primeiro ? "" : digitacao("ler");
+      r = digitacao("digitar", (antes && antes !== "campo vazio" && !/\s$/.test(antes) ? " " : "") + f);
+      primeiro = false;
+    }
+    if (r !== "feito") voz.mostrar(r);
+  }
+}
+
 function comando(texto) {
+  if (/^(abrir |ativar |usar )?(o )?(teclado de voz|teclado por voz|voice keyboard)$/.test(n(texto))) return teclado();
   if (n(texto) === "enter" || n(texto) === "enviar") return digitacao("enter");
   var r = resto(texto, "digitar|digite");
   if (r === null) return false;

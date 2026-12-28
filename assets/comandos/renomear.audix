@@ -1,0 +1,22 @@
+var nome = "renomear";
+var descricao = "renomear X para Y (ou o número da lista)";
+var documentacao = [
+  "renomear 2: pergunta o nome novo.",
+  "renomear nota para lista."
+];
+var prioridade = 24;
+
+function comando(texto) {
+  var r = resto(texto, "(?:renomear|renomeie|renomeia)(?: o)?(?: arquivo| a pasta| pasta)?");
+  if (r === null) return false;
+  var partes = r.split(/ para /i);
+  var m = usar("mudar pasta");
+  var alvo = partes.shift() || entrada("renomear o quê?");
+  var p = m.achar(alvo);
+  if (!p) return "não achei " + alvo;
+  var antigo = p.split("/").pop();
+  var novo = m.nomeNovo(partes.join(" para ") || entrada("novo nome para " + antigo + "?"));
+  var ext = antigo.match(/.(\.[^.]+)$/);
+  if (ext && novo.indexOf(".") < 0 && !arq.ehPasta(p)) novo += ext[1];
+  return arq.renomear(p, novo) ? "renomeado para " + novo : "não consegui renomear";
+}

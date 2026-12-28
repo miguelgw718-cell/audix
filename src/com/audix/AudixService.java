@@ -146,29 +146,41 @@ public class AudixService extends AccessibilityService {
         return true;
     }
 
+    /** Procura em todas as janelas (menos a do audix): texto igual, palavra inteira e depois parte do texto. */
     boolean clicarTexto(String alvo, int tipo) {
-        Rect r = procurar(getRootInActiveWindow(), Motor.semAcento(alvo), true);
-        if (r == null) r = procurar(getRootInActiveWindow(), Motor.semAcento(alvo), false);
+        List<AccessibilityNodeInfo> raizes = new ArrayList<AccessibilityNodeInfo>();
+        for (android.view.accessibility.AccessibilityWindowInfo w : getWindows()) {
+            AccessibilityNodeInfo n = w.getRoot();
+            if (n != null && !getPackageName().contentEquals(String.valueOf(n.getPackageName()))) raizes.add(n);
+        }
+        AccessibilityNodeInfo ativa = getRootInActiveWindow();
+        if (ativa != null) raizes.add(0, ativa);
+        Rect r = null;
+        for (int modo = 0; modo < 3 && r == null; modo++)
+            for (int i = 0; i < raizes.size() && r == null; i++) r = procurar(raizes.get(i), Motor.semAcento(alvo), modo);
         if (r == null) return false;
         gestoLivre(r.centerX(), r.centerY(), r.centerX(), r.centerY(), tipo == 3 ? 800 : 50, tipo == 2 ? 2 : 1);
+        if (etiquetas) atualizarDepois(1200);
         return true;
     }
 
-    private Rect procurar(AccessibilityNodeInfo n, String alvo, boolean exato) {
+    private Rect procurar(AccessibilityNodeInfo n, String alvo, int modo) {
         if (n == null) return null;
         if (n.isVisibleToUser()) {
             for (CharSequence s : new CharSequence[]{n.getText(), n.getContentDescription()}) {
                 if (s == null) continue;
-                String t = Motor.semAcento(s.toString());
-                if (exato ? t.equals(alvo) : t.contains(alvo)) {
+                String t = Motor.semAcento(s.toString()).trim();
+                boolean achou = modo == 0 ? t.equals(alvo) : modo == 1
+                        ? (" " + t.replaceAll("[^\\p{L}\\p{N}]+", " ") + " ").contains(" " + alvo + " ") : t.contains(alvo);
+                if (achou) {
                     Rect r = new Rect();
                     n.getBoundsInScreen(r);
-                    return r;
+                    if (r.width() > 0 && r.height() > 0) return r;
                 }
             }
         }
         for (int i = 0; i < n.getChildCount(); i++) {
-            Rect r = procurar(n.getChild(i), alvo, exato);
+            Rect r = procurar(n.getChild(i), alvo, modo);
             if (r != null) return r;
         }
         return null;
@@ -276,6 +288,18 @@ public class AudixService extends AccessibilityService {
         }
         return false;
     }
+    /** Botões do pop-up de instalação. Só age se a janela ativa for o instalador do Android. */
+    boolean botaoInstalar(boolean confirmar) {
+        AccessibilityNodeInfo r = getRootInActiveWindow();
+        if (r == null || r.getPackageName() == null || !r.getPackageName().toString().contains("packageinstaller")) return false;
+        for (String s : confirmar ? new String[]{"instalar", "atualizar", "install", "update", "actualizar"} : new String[]{"cancelar", "cancel"}) {
+            AccessibilityNodeInfo n = botao(r, s);
+            if (n != null) return n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        }
+        if (confirmar) return false;
+        List<AccessibilityNodeInfo> l = r.findAccessibilityNodeInfosByViewId("android:id/button2");
+        return l != null && !l.isEmpty() && l.get(0).performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    }
     private AccessibilityNodeInfo botao(AccessibilityNodeInfo n, String texto) {
         if (n == null) return null;
         if (n.isClickable() && n.getText() != null && Motor.semAcento(n.getText().toString().trim()).equals(texto)) return n;
@@ -331,7 +355,10 @@ public class AudixService extends AccessibilityService {
         if (op.equals("ler")) return n.isPassword() ? "campo de senha: não leio" : (s.length() == 0 ? "campo vazio" : s);
         else if (op.equals("digitar")) ok = definir(n, s.substring(0, i) + arg + s.substring(f), i + arg.length());
         else if (op.equals("apagarTudo")) ok = definir(n, "", 0);
-        else if (op.equals("apagarPalavra")) {
+        else if (op.equals("apagarCaractere")) {
+            int de = i == f && i > 0 ? s.offsetByCodePoints(i, -1) : i;
+            ok = definir(n, s.substring(0, de) + s.substring(f), de);
+        } else if (op.equals("apagarPalavra")) {
             String antes = s.substring(0, i).replaceFirst("\\s*\\S+\\s*$", "");
             ok = definir(n, antes + s.substring(f), antes.length());
         } else if (op.equals("apagarSelecao")) {

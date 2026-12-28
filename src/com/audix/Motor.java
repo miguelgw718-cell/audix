@@ -70,7 +70,7 @@ class Motor {
     void recarregar() { if (pronto) web.evaluateJavascript("__carregar()", null); }
 
     void executar(String texto, final ValueCallback<JSONObject> fim) {
-        if (!pronto) { servico.mostrar("ainda carregando..."); fim.onReceiveValue(new JSONObject()); return; }
+        if (!pronto) { servico.mostrar(Idioma.t(servico, R.string.t_loading)); fim.onReceiveValue(new JSONObject()); return; }
         web.evaluateJavascript("__exec(" + JSONObject.quote(texto) + ")", new ValueCallback<String>() {
             public void onReceiveValue(String v) {
                 JSONObject o = new JSONObject();
@@ -87,6 +87,10 @@ class Motor {
         return f;
     }
     static String asset(Context c, String nome) {
+        if (nome.startsWith("comandos/")) { // versão traduzida pelo .audixt escolhido
+            String s = Idioma.entrada(Idioma.pacote(c, Idioma.atual(c)), nome);
+            if (s != null) return s;
+        }
         try { return new String(tudo(c.getAssets().open(nome)), "UTF-8"); } catch (IOException e) { return ""; }
     }
     static void instalarPadrao(Context c, boolean forcar) {
@@ -287,6 +291,7 @@ class Motor {
                     if (m.equals("tela.tamanho")) return new JSONObject().put("largura", x.tamanho().x).put("altura", x.tamanho().y);
                     if (m.equals("tela.appAtual")) return x.appAtual();
                     if (m.equals("tela.permitirBluetooth")) return x.permitirBluetooth();
+                    if (m.equals("tela.botaoInstalar")) return x.botaoInstalar(a.getBoolean(0));
                     if (m.equals("tela.botaoDesinstalar")) return x.botaoDesinstalar(a.getBoolean(0));
                     throw new IllegalArgumentException("função inexistente: " + m);
                 }
@@ -358,6 +363,8 @@ class Motor {
             am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, tecla));
             return true;
         }
+        if (m.equals("sistema.tocando"))
+            return ((AudioManager) servico.getSystemService(Context.AUDIO_SERVICE)).isMusicActive();
         if (m.equals("web.baixar")) return baixar(s0, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36");
         // intents: {acao, dados, tipo, pacote, classe, extras:{}}
         if (m.equals("intent.iniciar") || m.equals("intent.transmitir")) {
@@ -542,6 +549,16 @@ class Motor {
         if (op.equals("criarArquivo")) {
             try { if (f.createNewFile()) return true; if (f.exists()) return false; } catch (IOException ignorado) {}
             return root && shell("touch " + aspas(caminho), true, null).getBoolean("ok");
+        }
+        if (op.equals("renomear")) {
+            String c = f.getCanonicalPath();
+            if (c.equals("/") || c.equals(Environment.getExternalStorageDirectory().getCanonicalPath()))
+                throw new IOException("não renomeio a pasta raiz");
+            if (extra.length() == 0 || extra.contains("/") || extra.equals(".") || extra.equals("..")) throw new IOException("nome inválido");
+            File d = new File(f.getParentFile(), extra);
+            protegerApp(d);
+            if (d.exists()) throw new IOException("já existe um item com esse nome");
+            return f.renameTo(d) || (root && shell("mv -n " + aspas(caminho) + " " + aspas(d.getPath()), true, null).getBoolean("ok"));
         }
         if (op.equals("apagar")) {
             String c = f.getCanonicalPath();

@@ -4,8 +4,9 @@ set -e
 : "${AUDIX_KS_PASS:?defina AUDIX_KS_PASS com a senha do keystore}"
 export AUDIX_KS_PASS
 cd "$(dirname "$0")"
-rm -rf build && mkdir -p build/classes
-javac -nowarn -encoding utf-8 --release 8 -cp /usr/lib/android-sdk/platforms/android-23/android.jar -d build/classes src/com/audix/*.java
+rm -rf build && mkdir -p build/classes build/gen
+aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I /usr/share/android-framework-res/framework-res.apk
+javac -nowarn -encoding utf-8 --release 8 -cp /usr/lib/android-sdk/platforms/android-23/android.jar -d build/classes src/com/audix/*.java build/gen/com/audix/R.java
 dalvik-exchange --dex --min-sdk-version=26 --output=build/classes.dex build/classes
 aapt package -f -M AndroidManifest.xml -S res -A assets -I /usr/share/android-framework-res/framework-res.apk -F build/base.apk
 (cd build && aapt add base.apk classes.dex >/dev/null)

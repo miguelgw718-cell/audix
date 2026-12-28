@@ -1,0 +1,36 @@
+var nome = "buscar";
+var descricao = "buscar / procurar / pesquisar arquivos ou apps por palavra-chave";
+var documentacao = [
+  "buscar arquivos com apk no nome. Procura na pasta atual e subpastas.",
+  "procurar arquivos: pergunta a palavra-chave.",
+  "buscar apps, ou procurar aplicativos camera."
+];
+var prioridade = 12;
+
+function comando(texto) {
+  var m = n(texto).match(/^(?:pesquisar|pesquise|buscar|busque|procurar|procure)(?: (?:os|por))? (arquivos?|apps?|aplicativos?)(?: .*)?$/);
+  if (!m) return false;
+  var ehArquivo = m[1].indexOf("arquivo") === 0;
+  var r = texto.trim().split(/\s+/);
+  r = r.slice(r.map(function (w) { return n(w); }).indexOf(m[1]) + 1).join(" ");
+  function limpar(s) { return s.trim().replace(/^(com|chamad[oa]s?|de nome|por) /i, "").replace(/ no nome$/i, "").replace(/\s*\bponto\b\s*/gi, ".").trim(); }
+  var chave = limpar(r) || limpar(entrada("qual a palavra-chave?"));
+  var k = n(chave);
+  if (!ehArquivo) {
+    var apps = sistema.apps().map(function (a) { return a.nome; }).filter(function (x) { return n(x).indexOf(k) >= 0; }).sort();
+    return apps.length ? usar("páginas").mostrar("apps com " + chave, apps) : "nenhum app com " + chave;
+  }
+  var base = usar("mudar pasta").atual(), fila = [""], achados = [], vistas = 0;
+  while (fila.length && vistas < 600 && achados.length < 200) {
+    var rel = fila.shift(), itens;
+    vistas++;
+    try { itens = arq.listar(rel ? usar("mudar pasta").juntar(base, rel) : base); } catch (e) { continue; }
+    itens.forEach(function (x) {
+      var p = (rel ? rel + "/" : "") + x.nome;
+      if (n(x.nome).indexOf(k) >= 0) achados.push(p + (x.pasta ? "/" : ""));
+      if (x.pasta && x.nome.charAt(0) !== "." && p.split("/").length < 6) fila.push(p);
+    });
+  }
+  if (!achados.length) return "nenhum arquivo com " + chave;
+  return usar("páginas").mostrar("arquivos com " + chave + (fila.length ? " (busca parcial)" : ""), achados);
+}

@@ -30,6 +30,8 @@ function achar(falado, tipo) {
   var num = /^\d+$/.test(k) ? Number(k) : numero(falado);
   if (num) {
     var item = usar("páginas").item(num);
+    var rel = item && item.replace(/\/$/, "");
+    if (rel && rel.indexOf("/") >= 0) return juntar(atual(), rel); // resultado de uma busca
     if (item) testes.push(function (x) { return x.nome === item.replace(/\/$/, ""); });
   }
   for (var i = 0; i < testes.length; i++) {

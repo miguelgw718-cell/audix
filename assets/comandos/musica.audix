@@ -1,0 +1,39 @@
+var nome = "música";
+var descricao = "tocar, pausar e trocar de música sem precisar dela na tela";
+var documentacao = [
+  "tocar música, pausar música, continuar, parar música.",
+  "próxima música, música anterior.",
+  "tocar música Tempo Perdido: pede a busca ao seu app de música."
+];
+var prioridade = 12;
+
+// pede ao app de música que toque; com busca vazia ele escolhe o que tocar
+function buscar(termo) {
+  try {
+    intent.iniciar({ acao: "android.media.action.MEDIA_PLAY_FROM_SEARCH",
+      extras: { query: termo, "android.intent.extra.focus": "vnd.android.cursor.item/*" } });
+  } catch (e) { return "nenhum app de música respondeu"; }
+  return termo ? "tocando " + termo : true;
+}
+// usa o botão de mídia do Android: funciona com o app de música em segundo plano
+function tocar() {
+  sistema.midia("tocar");
+  sistema.esperar(1500);
+  return sistema.tocando() ? true : buscar("");
+}
+var funcoes = { tocar: tocar, buscar: buscar };
+
+function comando(texto) {
+  var t = n(texto).replace(/[.!?]+$/, "");
+  var musica = "(?: (?:a|uma))?(?: (?:musica|faixa|cancao))";
+
+  if (/^(tocar|toca|toque|play|dar play)$/.test(t) || new RegExp("^(?:tocar|toca|toque|ouvir|dar play n[ao])" + musica + "$").test(t)) return tocar();
+  if (/^(continuar|retomar)( a)?( musica)?$/.test(t)) return tocar();
+  if (new RegExp("^(?:pausar|pausa|pause|parar)" + musica + "$").test(t) || /^(pausar|pausa|pause)$/.test(t)) { sistema.midia("pausar"); return true; }
+  if (/^(proxima (musica|faixa|cancao)|(pular|passar|trocar)( (a|de))? (musica|faixa|cancao))$/.test(t)) { sistema.midia("proxima"); return true; }
+  if (/^((musica|faixa|cancao) anterior|voltar( a)? (musica|faixa|cancao))$/.test(t)) { sistema.midia("anterior"); return true; }
+
+  var r = resto(texto, "(?:tocar|toca|toque|ouvir)" + musica + "(?: (?:do|da|de))?");
+  if (r) return buscar(r.replace(/[.!?]+$/, ""));
+  return false;
+}

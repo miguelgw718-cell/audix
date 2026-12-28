@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.audix" android:versionCode="17" android:versionName="3.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.audix" android:versionCode="20" android:versionName="3.8">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.INTERNET"/>
@@ -22,18 +22,64 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
-    <activity android:name=".InstalarActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
-      <intent-filter android:label="audix: instalar comando">
-        <action android:name="android.intent.action.VIEW"/>
-        <category android:name="android.intent.category.DEFAULT"/>
-        <data android:scheme="content"/><data android:scheme="file"/><data android:mimeType="application/octet-stream"/>
-      </intent-filter>
-      <intent-filter android:label="audix: instalar comando">
+    <activity android:name=".InstalarActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar"/>
+    <!-- "Abrir com": o Android mostra um nome por componente, por isso cada ação tem o seu -->
+    <activity-alias android:name=".InstalarComando" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_instalar_comando">
+      <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix"/><data android:pathPattern=".*\\..*\\.audix"/><data android:pathPattern=".*\\..*\\..*\\.audix"/>
       </intent-filter>
-    </activity>
+    </activity-alias>
+    <activity-alias android:name=".AtualizarComando" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_atualizar_comando">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix"/><data android:pathPattern=".*\\..*\\.audix"/><data android:pathPattern=".*\\..*\\..*\\.audix"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".InstalarIdioma" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_instalar_idioma">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audixt"/><data android:pathPattern=".*\\..*\\.audixt"/><data android:pathPattern=".*\\..*\\..*\\.audixt"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".AtualizarIdioma" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_atualizar_idioma">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audixt"/><data android:pathPattern=".*\\..*\\.audixt"/><data android:pathPattern=".*\\..*\\..*\\.audixt"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".InstalarReconhecedor" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_instalar_reconhecedor">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix_sc"/><data android:pathPattern=".*\\..*\\.audix_sc"/><data android:pathPattern=".*\\..*\\..*\\.audix_sc"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".AtualizarReconhecedor" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_atualizar_reconhecedor">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix_sc"/><data android:pathPattern=".*\\..*\\.audix_sc"/><data android:pathPattern=".*\\..*\\..*\\.audix_sc"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".InstalarGerador" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_instalar_gerador">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix_sg"/><data android:pathPattern=".*\\..*\\.audix_sg"/><data android:pathPattern=".*\\..*\\..*\\.audix_sg"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".AtualizarGerador" android:targetActivity=".InstalarActivity" android:exported="true" android:label="@string/abrir_atualizar_gerador">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.audix_sg"/><data android:pathPattern=".*\\..*\\.audix_sg"/><data android:pathPattern=".*\\..*\\..*\\.audix_sg"/>
+      </intent-filter>
+    </activity-alias>
     <service android:name=".TerminalService" android:exported="false" android:foregroundServiceType="microphone"/>
     <service android:name=".AudixService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>

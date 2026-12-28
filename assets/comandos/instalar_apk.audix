@@ -10,11 +10,29 @@ var abre = [".apk"];
 function abrirArquivo(p) {
   if (!confirmar("instalar o aplicativo " + p.split("/").pop() + "?")) return "instalação cancelada";
   sistema.abrirCom(p, "");
-  return "instalador aberto: confirme na tela (diga mostrar etiquetas)";
+  voz.janela("topo"); // sai da frente do pop-up
+  try { return responder(); }
+  finally { voz.janela("restaurar"); }
+}
+function responder() {
+  for (var i = 0; i < 4; i++) {
+    var r;
+    try { r = n(entrada("diga INSTALAR, ATUALIZAR ou CANCELAR")); }
+    catch (e) { r = "cancelar"; }
+    if (/^(cancelar|cancele|cancela|nao)\b/.test(r)) return tela.botaoInstalar(false) ? "instalação cancelada" : "não achei o botão cancelar";
+    if (/^(instalar|instale|instala|atualizar|atualize|atualiza)\b/.test(r)) {
+      if (tela.botaoInstalar(true)) return "instalando";
+      voz.mostrar("não achei o botão: espere o pop-up e repita");
+    }
+  }
+  return "toque no botão na tela";
 }
 function comando(texto) {
   var r = resto(texto, "instalar apk");
-  if (r === null) return false;
+  if (r === null) { // "instalar 2" durante a listagem
+    r = resto(texto, "instalar(?: o)?");
+    if (r === null || !numero(r) || !usar("páginas").item(numero(r))) return false;
+  }
   var p = usar("mudar pasta").achar(r || entrada("qual apk?"), "arquivo");
   return p ? abrirArquivo(p) : "não achei " + r;
 }

@@ -1,1 +1,70 @@
-<resources><string name="desc">audix: controla a tela por voz (tocar, deslizar, digitar, voltar, início e recentes). Lê a tela somente quando um comando pede.</string></resources>
+<resources><string name="desc">audix: controls the screen by voice (tap, swipe, type, back, home and recents). Reads the screen only when a command asks.</string><string name="t_repository_https_or_http_localho" formatted="false">"Repository (https://... or http://localhost)"</string>
+<string name="t_voice_terminal" formatted="false">"voice terminal"</string>
+<string name="t_microphone_and_notifications" formatted="false">"Microphone and notifications"</string>
+<string name="t_display_over_other_apps" formatted="false">"Display over other apps"</string>
+<string name="t_file_access" formatted="false">"File access"</string>
+<string name="t_accessibility" formatted="false">"Accessibility"</string>
+<string name="t_if_accessibility_is_blocked_rest" formatted="false">"If accessibility is blocked (\"restricted setting\"): button below &gt; ⋮ menu &gt; Allow restricted settings."</string>
+<string name="t_app_info" formatted="false">"App info"</string>
+<string name="t_bluetooth_nearby_devices" formatted="false">"Bluetooth (nearby devices)"</string>
+<string name="t_add_icon_to_home_screen" formatted="false">"Add icon to home screen"</string>
+<string name="t_speak_results_aloud" formatted="false">"Speak results aloud: "</string>
+<string name="t_on" formatted="false">"ON"</string>
+<string name="t_off" formatted="false">"off"</string>
+<string name="t_speech_recognition" formatted="false">"Speech recognition"</string>
+<string name="t_speech_generator" formatted="false">"Speech generator"</string>
+<string name="t_without_a_audix_sc_you_must_inst" formatted="false">"Without a .audix_sc you must install the Google App (Google speech recognition). With a .audix_sc you don\'t need it."</string>
+<string name="t_start_terminal" formatted="false">"▶ START TERMINAL"</string>
+<string name="t_allow_the_microphone_and_display" formatted="false">"Allow the microphone and \"display over other apps\" first."</string>
+<string name="t_close_terminal" formatted="false">"■ Close terminal"</string>
+<string name="t_repository" formatted="false">"Repository: "</string>
+<string name="t_not_set" formatted="false">"(not set)"</string>
+<string name="t_wake_word" formatted="false">"Wake word: "</string>
+<string name="t_none" formatted="false">"(none)"</string>
+<string name="t_only_run_phrases_that_start_with" formatted="false">"Only run phrases that start with (empty = all)"</string>
+<string name="t_restore_original_commands" formatted="false">"Restore original commands"</string>
+<string name="t_installed_commands" formatted="false">"\nInstalled commands ("</string>
+<string name="t_in_priority_order" formatted="false">"), in priority order:"</string>
+<string name="t_tap_a_name_documentation_and_per" formatted="false">"tap a name: documentation and permissions; ▲ ▼ priority; ✕ uninstall"</string>
+<string name="t_restore_original_order" formatted="false">"Restore original order"</string>
+<string name="t_permissions" formatted="false">"Permissions"</string>
+<string name="t_uninstall" formatted="false">"uninstall "</string>
+<string name="t_cancel" formatted="false">"Cancel"</string>
+<string name="t_uninstall_2" formatted="false">"Uninstall"</string>
+<string name="t_move_up" formatted="false">"move up "</string>
+<string name="t_move_down" formatted="false">"move down "</string>
+<string name="t_permissions_for" formatted="false">"Permissions for "</string>
+<string name="t_read_and_control_the_screen" formatted="false">"Read and control the screen"</string>
+<string name="t_run_system_commands_and_root" formatted="false">"Run system commands (and root)"</string>
+<string name="t_done" formatted="false">"Done"</string>
+<string name="t_drag_audix_from_the_app_list_to" formatted="false">"Drag audix from the app list to the home screen"</string>
+<string name="t_save" formatted="false">"Save"</string>
+<string name="t_use_https_http_only_on_localhost" formatted="false">"Use https:// (http only on localhost)"</string>
+<string name="t_say_a_command" formatted="false">"say a command"</string>
+<string name="t_terminal_off" formatted="false">"terminal off"</string>
+<string name="t_audix_terminal" formatted="false">"audix terminal"</string>
+<string name="t_listening" formatted="false">"listening"</string>
+<string name="t_off_2" formatted="false">"off"</string>
+<string name="t_turn_off" formatted="false">"Turn off"</string>
+<string name="t_turn_on" formatted="false">"Turn on"</string>
+<string name="t_close" formatted="false">"Close"</string>
+<string name="t_set_repository" formatted="false">"set repository"</string>
+<string name="t_hide" formatted="false">"hide"</string>
+<string name="t_hide_window" formatted="false">"hide window"</string>
+<string name="t_open_the_audix_window" formatted="false">"open the audix window"</string>
+<string name="t_turn_the_terminal_on_or_off" formatted="false">"turn the terminal on or off"</string>
+<string name="t_install_or_enable_google_speech" formatted="false">"install or enable Google speech recognition"</string>
+<string name="t_allow_the_microphone_in_the_audi" formatted="false">"allow the microphone in the audix app"</string>
+<string name="t_this_file_is_not_a_audix" formatted="false">"this file is not a .audix"</string>
+<string name="t_invalid_audix_file" formatted="false">"invalid .audix file"</string>
+<string name="t_replace_the_command" formatted="false">"Replace the command \""</string>
+<string name="t_install_the_command" formatted="false">"Install the command \""</string>
+<string name="t_it_can_read_and_change_your_file" formatted="false">"It can read and change your files. Screen and system commands only with your permission. Install only if you trust the source.\n\n"</string>
+<string name="t_install" formatted="false">"Install"</string>
+<string name="t_command_installed" formatted="false">"command installed"</string>
+<string name="t_install_failed" formatted="false">"install failed: "</string>
+<string name="t_could_not_open_the_file" formatted="false">"could not open the file"</string>
+<string name="t_this_file_runs_code_with_audix_s" formatted="false">"This file runs code with audix\'s permissions. Install only if you trust its source."</string>
+<string name="t_loading">still loading...</string><string name="abrir_instalar_comando">install command</string><string name="abrir_atualizar_comando">update command</string><string name="abrir_instalar_idioma">install language</string><string name="abrir_atualizar_idioma">update language</string><string name="abrir_instalar_reconhecedor">install speech recognizer</string><string name="abrir_atualizar_reconhecedor">update speech recognizer</string><string name="abrir_instalar_gerador">install speech generator</string><string name="abrir_atualizar_gerador">update speech generator</string>
+<string name="t_update" formatted="false">"Update"</string>
+</resources>

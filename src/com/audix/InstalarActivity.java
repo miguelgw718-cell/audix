@@ -22,25 +22,27 @@ public class InstalarActivity extends Activity {
                 Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
                 if (c != null) { if (c.moveToFirst()) arquivo = c.getString(0); c.close(); }
             }
-            if (arquivo == null || !arquivo.toLowerCase().endsWith(".audix")) { fim(Idioma.t(InstalarActivity.this, "este arquivo não é um .audix", "this file is not a .audix", "este archivo no es un .audix")); return; }
+            final String baixo = arquivo == null ? "" : arquivo.toLowerCase();
+            if (baixo.endsWith(".audix_sc") || baixo.endsWith(".audix_sg") || baixo.endsWith(".audixt")) { plugin(u, new File(arquivo).getName(), baixo.endsWith(".audixt") ? "xt" : baixo.substring(baixo.length() - 2)); return; }
+            if (arquivo == null || !arquivo.toLowerCase().endsWith(".audix")) { fim(Idioma.t(InstalarActivity.this, R.string.t_this_file_is_not_a_audix)); return; }
             final String codigo = new String(Motor.tudo(getContentResolver().openInputStream(u)), "UTF-8");
             String nome = Motor.nomeDe(codigo);
-            if (nome == null || !codigo.contains("comando")) { fim(Idioma.t(InstalarActivity.this, "arquivo .audix inválido", "invalid .audix file", "archivo .audix inválido")); return; }
+            if (nome == null || !codigo.contains("comando")) { fim(Idioma.t(InstalarActivity.this, R.string.t_invalid_audix_file)); return; }
             String limpo = arquivo.substring(0, arquivo.length() - 6).replaceAll(".*/", "").replaceAll("[^\\p{L}\\p{N} _-]", "_");
             final String id = limpo.length() == 0 ? "comando" : limpo;
             Motor.instalarPadrao(this, false);
             final File destino = new File(Motor.pasta(this), id + ".audix");
             new AlertDialog.Builder(this)
-                    .setTitle((destino.exists() ? Idioma.t(InstalarActivity.this, "Substituir o comando \"", "Replace the command \"", "¿Sustituir el comando \"") : Idioma.t(InstalarActivity.this, "Instalar o comando \"", "Install the command \"", "¿Instalar el comando \"")) + nome + "\"?")
-                    .setMessage(Idioma.t(InstalarActivity.this, "Ele poderá ler e alterar seus arquivos. Tela e comandos do sistema só com a sua autorização. Instale só se confiar na origem.\n\n", "It can read and change your files. Screen and system commands only with your permission. Install only if you trust the source.\n\n", "Podrá leer y modificar tus archivos. Pantalla y comandos del sistema solo con tu permiso. Instala solo si confías en el origen.\n\n") + Motor.documentacaoDe(codigo))
-                    .setPositiveButton(Idioma.t(InstalarActivity.this, "Instalar", "Install", "Instalar"), new DialogInterface.OnClickListener() {
+                    .setTitle((destino.exists() ? Idioma.t(InstalarActivity.this, R.string.t_replace_the_command) : Idioma.t(InstalarActivity.this, R.string.t_install_the_command)) + nome + "\"?")
+                    .setMessage(Idioma.t(InstalarActivity.this, R.string.t_it_can_read_and_change_your_file) + Motor.documentacaoDe(codigo))
+                    .setPositiveButton(Idioma.t(InstalarActivity.this, destino.exists() ? R.string.t_update : R.string.t_install), new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface d, int w) {
                             try {
                                 Motor.salvarComando(InstalarActivity.this, id, codigo);
                                 if (TerminalService.instancia != null)
                                     startService(new Intent(InstalarActivity.this, TerminalService.class).setAction("recarregar"));
-                                fim(Idioma.t(InstalarActivity.this, "comando instalado", "command installed", "comando instalado"));
-                            } catch (Exception e) { fim(Idioma.t(InstalarActivity.this, "falha ao instalar: ", "install failed: ", "error al instalar: ") + e.getMessage()); }
+                                fim(Idioma.t(InstalarActivity.this, R.string.t_command_installed));
+                            } catch (Exception e) { fim(Idioma.t(InstalarActivity.this, R.string.t_install_failed) + e.getMessage()); }
                         }
                     })
                     .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
@@ -51,11 +53,38 @@ public class InstalarActivity extends Activity {
                     })
                     .show();
         } catch (Exception e) {
-            fim(Idioma.t(InstalarActivity.this, "não consegui abrir o arquivo", "could not open the file", "no pude abrir el archivo"));
+            fim(Idioma.t(InstalarActivity.this, R.string.t_could_not_open_the_file));
         }
     }
     private void fim(String s) {
         Toast.makeText(this, s, Toast.LENGTH_LONG).show();
         finish();
+    }
+
+    /** O arquivo vai primeiro para o cache: nada é instalado (nem sobrescrito) antes do sim. */
+    private void plugin(final Uri u, final String nome, final String tipo) throws Exception {
+        final File temp = new File(getCacheDir(), "instalar.tmp");
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(temp)) {
+            o.write(Motor.tudo(getContentResolver().openInputStream(u)));
+        }
+        final File destino;
+        if (tipo.equals("xt")) {
+            String id = Idioma.manifesto(temp).optString("idioma");
+            if (!id.matches("[a-z]{2,3}(-[A-Za-z0-9]+)*") || id.matches("pt|en|es")) { temp.delete(); fim("Invalid .audixt: " + nome); return; }
+            destino = Idioma.pacote(this, id);
+        } else destino = new File(Plugins.pasta(this, tipo), nome);
+        final int acao = destino.exists() ? R.string.t_update : R.string.t_install;
+        new AlertDialog.Builder(this).setTitle(Idioma.t(this, acao) + ": " + nome)
+            .setMessage(Idioma.t(this, R.string.t_this_file_runs_code_with_audix_s))
+            .setPositiveButton(Idioma.t(this, acao), new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int i) {
+                    if (!temp.renameTo(destino)) { fim(Idioma.t(InstalarActivity.this, R.string.t_install_failed) + nome); return; }
+                    if (tipo.equals("xt")) Motor.instalarPadrao(InstalarActivity.this, true);
+                    fim("OK: " + nome);
+                }
+            })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setOnDismissListener(new DialogInterface.OnDismissListener() { public void onDismiss(DialogInterface d) { finish(); } })
+            .show();
     }
 }

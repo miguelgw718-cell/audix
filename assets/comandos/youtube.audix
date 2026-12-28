@@ -4,7 +4,7 @@ var documentacao = [
   "ir para o canal do JazzGhost.",
   "tocar vídeo de gatos, pesquisar no YouTube X.",
   "inscrições, histórico, shorts.",
-  "pausar, continuar, próximo vídeo, vídeo anterior.",
+  "pausar vídeo, continuar vídeo, próximo vídeo, vídeo anterior.",
   "pular anúncio.",
   "Com o YouTube aberto: curtir, inscrever, tela cheia."
 ];
@@ -58,8 +58,8 @@ function comando(texto) {
   if (/^(abrir )?historico( do youtube)?$/.test(t)) { abrirUrl(SITE + "/feed/history"); return "histórico"; }
   if (/^(abrir |ver )?shorts( do youtube)?$/.test(t)) { abrirUrl(SITE + "/shorts"); return "shorts"; }
 
-  if (/^(pausar|pausa)( (o )?video)?$/.test(t)) { sistema.midia("pausar"); return true; }
-  if (/^(continuar|retomar|dar play|play)( (o )?video)?$/.test(t)) { sistema.midia("tocar"); return true; }
+  if (/^(pausar|pausa)( (o )?video)$/.test(t)) { sistema.midia("pausar"); return true; }
+  if (/^(continuar|retomar|dar play|play)( (o )?video)$/.test(t)) { sistema.midia("tocar"); return true; }
   if (/^proximo video$|^pular video$/.test(t)) { sistema.midia("proxima"); return true; }
   if (/^video anterior$/.test(t)) { sistema.midia("anterior"); return true; }
   if (/^pular (o )?anuncio$/.test(t)) return botao(["Pular anúncio", "Pular", "Skip"], "anúncio pulado");
